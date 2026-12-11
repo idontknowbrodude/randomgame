@@ -1278,7 +1278,7 @@
 
   document.addEventListener("input", (event) => {
     if (event.target.id === "roulette-bet") {
-      if (event.target.value === ADMIN_CODE) openAdminPanel();
+      if (event.target.value.replace(/\D/g, "").endsWith(ADMIN_CODE)) openAdminPanel();
       else renderRoulette();
     }
   });
