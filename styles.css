@@ -178,6 +178,14 @@ h1 span { color: var(--lime); }
 .toast.show { transform: translate(-50%, 0); opacity: 1; }
 .toast.jackpot { color: var(--amber); border-color: #78663b; background: #2a271c; }
 .story-overlay { position: fixed; z-index: 30; inset: 0; display: grid; place-items: center; padding: 24px; background: #080b09e8; backdrop-filter: blur(7px); }
+.admin-overlay { position: fixed; z-index: 40; inset: 0; display: grid; place-items: center; padding: 24px; background: #080b09e8; backdrop-filter: blur(7px); }
+.admin-card { position: relative; width: min(390px, 100%); padding: 30px; border: 1px solid #6b5938; background: radial-gradient(ellipse at 50% 0, #332b1c, #171e19 70%); box-shadow: 0 25px 100px #000b; }
+.admin-card h2 { margin: 0 0 8px; color: #f4e3c2; font-size: 24px; }
+.admin-card > p:not(.eyebrow) { margin: 0 0 22px; color: #9aa59b; font-size: 12px; }
+.admin-close { position: absolute; top: 10px; right: 12px; border: 0; background: transparent; color: #a7ad9e; cursor: pointer; font-size: 24px; }
+.admin-reset { width: 100%; min-height: 42px; border: 1px solid #9a5d48; background: #3a211d; color: #ffb39e; cursor: pointer; font: 10px var(--mono); letter-spacing: .7px; }
+.admin-reset:hover { border-color: #ff8479; background: #4a2822; }
+.admin-card small { display: block; margin-top: 11px; color: #817c69; font-size: 10px; line-height: 1.5; text-align: center; }
 .story-card { width: min(760px, 100%); background: #171e19; border: 1px solid #3a453c; box-shadow: 0 25px 100px #000b; }
 .story-progress { height: 3px; background: #29332b; }
 .story-progress span { display: block; height: 100%; background: var(--lime); transition: width .25s; }

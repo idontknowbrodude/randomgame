@@ -225,6 +225,17 @@
       </div>
     </div>
 
+    <div class="admin-overlay hidden" id="admin-overlay" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+      <section class="admin-card">
+        <button class="admin-close" id="admin-close" data-action="close-admin" aria-label="Close admin panel">×</button>
+        <p class="eyebrow">HOUSE ACCESS</p>
+        <h2 id="admin-title">Admin panel</h2>
+        <p>Manage your local game progress.</p>
+        <button class="admin-reset" data-action="restart-progress">RESTART PROGRESS</button>
+        <small>This permanently replaces your current saved game with a fresh start.</small>
+      </section>
+    </div>
+
     <div class="toast" id="toast" role="status"></div>
     <script src="game.js"></script>
   </body>

@@ -2,6 +2,7 @@
   "use strict";
 
   const SAVE_KEY = "house-of-chance-save-v1";
+  const ADMIN_CODE = "112212";
   const SPIN_COST = 5;
   const PENNY_SLOT_LIMIT = 5;
   const DOUBLE_DOWN_BET = 10;
@@ -163,6 +164,7 @@
   let lastSaveAt = Date.now();
   let toastTimer;
   let spinning = false;
+  let progressVersion = 0;
   let scene = 0;
   const toast = document.getElementById("toast");
 
@@ -720,7 +722,8 @@
     const sectorCenter = (index + 0.5) * (360 / ROULETTE_ORDER.length);
     const start = state.roulette.rotation;
     const rotation = Math.ceil((start + 5 * 360 + sectorCenter) / 360) * 360 - sectorCenter;
-    state.roulette.pending = { bet, choice, targetNumber, number, rotation };
+    const spinData = { bet, choice, targetNumber, number, rotation };
+    state.roulette.pending = spinData;
     state.roulette.spinning = true;
     state.roulette.rotation = rotation;
     const wheel = document.getElementById("roulette-wheel");
@@ -732,8 +735,8 @@
     save();
     render();
     window.setTimeout(() => {
-      if (!state.roulette.pending) return;
-      settleRouletteSpin(state.roulette.pending);
+      if (state.roulette.pending !== spinData) return;
+      settleRouletteSpin(spinData);
       save();
       render();
     }, 4200);
@@ -876,6 +879,7 @@
     const reels = [1, 2, 3].map((reelIndex) => document.getElementById(`${prefix}-reel-${reelIndex}`));
     const result = Array.from({ length: 3 }, () => REEL_SYMBOLS[Math.floor(Math.random() * REEL_SYMBOLS.length)]);
     const cabinet = reels[0].closest(".slot-machine");
+    const spinVersion = progressVersion;
     cabinet.classList.remove("winner");
     cabinet.classList.add("spinning");
     document.getElementById("slot-status").textContent = "The reels are rolling...";
@@ -912,6 +916,7 @@
     });
 
     Promise.all(reels.map((reel, index) => spinReel(reel, result[index], index))).then(() => {
+      if (spinVersion !== progressVersion) return;
       cabinet.classList.remove("spinning");
       if (type === "penny") {
         state.slots.reels[index] = result;
@@ -1212,6 +1217,28 @@
     document.getElementById("story-overlay").classList.remove("hidden");
   }
 
+  function openAdminPanel() {
+    document.getElementById("roulette-bet").value = "10";
+    document.getElementById("admin-overlay").classList.remove("hidden");
+    document.getElementById("admin-close").focus();
+    renderRoulette();
+  }
+
+  function restartProgress() {
+    if (!window.confirm("Restart all progress? Your current saved game will be permanently replaced.")) return;
+    progressVersion += 1;
+    spinning = false;
+    state = freshState();
+    document.getElementById("slot-machines").dataset.count = "";
+    document.getElementById("double-down-machine").dataset.built = "false";
+    document.getElementById("admin-overlay").classList.add("hidden");
+    document.body.classList.remove("jackpot-flash");
+    showPage("floor");
+    save();
+    render();
+    openStory();
+  }
+
   document.addEventListener("click", (event) => {
     const button = event.target.closest("[data-action]");
     if (!button) return;
@@ -1232,6 +1259,8 @@
     else if (action === "poker-toggle-card") togglePokerCard(Number(button.dataset.cardIndex));
     else if (action === "poker-draw") drawPoker();
     else if (action === "spin-roulette") spinRoulette();
+    else if (action === "close-admin") document.getElementById("admin-overlay").classList.add("hidden");
+    else if (action === "restart-progress") restartProgress();
     else if (action === "rebirth") rebirth();
     else if (action === "next-story") nextStory();
     else if (action === "skip-story") closeStory();
@@ -1240,11 +1269,18 @@
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !document.getElementById("story-overlay").classList.contains("hidden")) closeStory();
+    if (event.key === "Escape") {
+      if (!document.getElementById("admin-overlay").classList.contains("hidden")) {
+        document.getElementById("admin-overlay").classList.add("hidden");
+      } else if (!document.getElementById("story-overlay").classList.contains("hidden")) closeStory();
+    }
   });
 
   document.addEventListener("input", (event) => {
-    if (event.target.id === "roulette-bet") renderRoulette();
+    if (event.target.id === "roulette-bet") {
+      if (event.target.value === ADMIN_CODE) openAdminPanel();
+      else renderRoulette();
+    }
   });
   document.addEventListener("change", (event) => {
     if (event.target.id === "roulette-choice") renderRoulette();
