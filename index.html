@@ -184,9 +184,22 @@
                 <div><p class="eyebrow">ON THE FLOOR</p><h2>Lucky Penny Slots</h2></div>
                 <span class="floor-count"><b id="floor-machine-count">1</b> ACTIVE</span>
               </div>
-              <p>Store Lucky Penny machines here. Double Down slots cannot be moved into the Warehouse. Stored Auto-Spinners bet $5 every 3 seconds—even while you’re offline.</p>
-              <button class="warehouse-action" data-action="warehouse-store" id="warehouse-store-button">STORE ONE MACHINE <span>→</span></button>
+              <p>Store one or all Lucky Penny machines here. Each one gets its own storage bay. Auto-Spinners keep rolling in the Warehouse.</p>
+              <div class="warehouse-actions">
+                <button class="warehouse-action" data-action="warehouse-store" id="warehouse-store-button">STORE ONE MACHINE <span>→</span></button>
+                <button class="warehouse-action secondary" data-action="warehouse-store-all" id="warehouse-store-all-button">STORE ALL LUCKY PENNY MACHINES <span>→</span></button>
+              </div>
               <small id="warehouse-store-hint">Your floor needs at least one machine to spin.</small>
+            </section>
+            <section class="panel warehouse-floor-card hidden" id="warehouse-double-down-card">
+              <div class="warehouse-card-heading">
+                <span class="warehouse-card-icon">✦</span>
+                <div><p class="eyebrow">ON THE FLOOR</p><h2>Double Down Slot</h2></div>
+                <span class="floor-count"><b>1</b> ACTIVE</span>
+              </div>
+              <p>Store the Double Down machine here and return it to the floor whenever you want.</p>
+              <button class="warehouse-action" data-action="warehouse-store-double-down" id="warehouse-store-double-down-button">STORE DOUBLE DOWN <span>→</span></button>
+              <small>Its $10 bet and saved symbols stay with the machine.</small>
             </section>
             <section class="panel warehouse-stats-card">
               <p class="eyebrow">WAREHOUSE STATUS</p>
@@ -201,9 +214,9 @@
           </div>
           <div class="warehouse-bays" id="warehouse-bays" aria-live="polite"></div>
           <div class="warehouse-empty hidden" id="warehouse-empty">
-            <span>▤</span><h2>No machines in storage.</h2><p>Store a slot machine from the floor and it’ll be waiting here for you.</p>
+            <span>▤</span><h2>No machines in storage.</h2><p>Store Lucky Penny or Double Down machines from the floor and they’ll each be waiting here.</p>
           </div>
-          <footer class="footer"><span>HOUSE OF CHANCE <b>✳</b></span><span>YOUR MACHINES. YOUR EMPIRE.</span><span id="warehouse-save-status">SAVED LOCALLY</span></footer>
+          <footer class="footer"><button type="button" class="footer-brand-trigger" data-action="footer-admin">HOUSE OF CHANCE <b>✳</b></button><span>YOUR MACHINES. YOUR EMPIRE.</span><span id="warehouse-save-status">SAVED LOCALLY</span></footer>
         </section>
       </main>
     </div>
@@ -251,17 +264,6 @@
               <input id="admin-slot-level" type="number" min="1" max="1000000" step="1">
             </label>
             <button class="admin-apply" data-action="admin-slots-apply">APPLY SLOT SETTINGS</button>
-          </section>
-          <section class="admin-section">
-            <h3>WAREHOUSE STORAGE</h3>
-            <label class="admin-field" for="admin-warehouse-manual">Manual Lucky Penny machines
-              <input id="admin-warehouse-manual" type="number" min="0" max="50" step="1">
-            </label>
-            <label class="admin-field" for="admin-warehouse-automatic">Auto-Spinner machines
-              <input id="admin-warehouse-automatic" type="number" min="0" max="50" step="1">
-            </label>
-            <p class="admin-note">These counts affect Warehouse inventory only, not Floor machines. Double Down cannot be stored.</p>
-            <button class="admin-apply" data-action="admin-warehouse-apply">APPLY WAREHOUSE INVENTORY</button>
           </section>
           <section class="admin-section admin-unlocks">
             <h3>UNLOCKS &amp; AUTOMATION</h3>

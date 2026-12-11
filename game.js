@@ -5,7 +5,6 @@
   const ADMIN_CODE = "112212";
   const SPIN_COST = 5;
   const PENNY_SLOT_LIMIT = 5;
-  const ADMIN_WAREHOUSE_LIMIT = 50;
   const DOUBLE_DOWN_BET = 10;
   const BLACKJACK_BET = 20;
   const POKER_BET = 35;
@@ -54,7 +53,7 @@
     computer: false,
     shares: { LUX: 0, CHP: 0, NVA: 0 },
     stocks: STOCKS.map((stock) => ({ price: stock.base, history: [...stock.history], previous: stock.base })),
-    warehouse: { manual: 0, automatic: 0, spins: 0, spinProgress: 0, lastSymbols: ["🍒", "7", "🍋"] },
+    warehouse: { manual: 0, automatic: 0, doubleDown: false, spins: 0, spinProgress: 0, lastSymbols: ["🍒", "7", "🍋"] },
     storySeen: false,
     lastTickAt: Date.now(),
     feed: [{ icon: "✳", text: "Your first machine is ready. Make it count.", kind: "", time: Date.now() }],
@@ -103,6 +102,7 @@
         warehouse: {
           ...initial.warehouse,
           ...(saved.warehouse || {}),
+          doubleDown: saved.warehouse?.doubleDown === true,
           lastSymbols: Array.isArray(saved.warehouse?.lastSymbols) ? saved.warehouse.lastSymbols : initial.warehouse.lastSymbols,
         },
         stocks: initial.stocks.map((stock, index) => {
@@ -423,8 +423,8 @@
 
   function renderDoubleDown() {
     const panel = document.getElementById("double-down-panel");
-    panel.classList.toggle("hidden", !state.doubleDown.owned);
-    if (!state.doubleDown.owned) return;
+    panel.classList.toggle("hidden", !state.doubleDown.owned || state.warehouse.doubleDown);
+    if (!state.doubleDown.owned || state.warehouse.doubleDown) return;
     const container = document.getElementById("double-down-machine");
     if (container.dataset.built !== "true") {
       container.innerHTML = slotCabinet({
@@ -785,7 +785,7 @@
   }
 
   function renderWarehouse() {
-    const stored = state.warehouse.manual + state.warehouse.automatic;
+    const stored = state.warehouse.manual + state.warehouse.automatic + Number(state.warehouse.doubleDown);
     document.getElementById("warehouse-nav-count").textContent = stored;
     document.getElementById("warehouse-total").textContent = stored;
     document.getElementById("warehouse-auto-count").textContent = state.warehouse.automatic;
@@ -800,12 +800,26 @@
         : "WAITING FOR A $5 BET";
     const storeButton = document.getElementById("warehouse-store-button");
     storeButton.disabled = state.slots.count < 1;
+    const storeAllButton = document.getElementById("warehouse-store-all-button");
+    storeAllButton.disabled = state.slots.count < 2;
+    document.getElementById("warehouse-double-down-card").classList.toggle(
+      "hidden",
+      !state.doubleDown.owned || state.warehouse.doubleDown,
+    );
+    document.getElementById("warehouse-store-double-down-button").disabled = spinning;
     document.getElementById("warehouse-store-hint").textContent = state.slots.count < 1
       ? "No machines on the floor. Restore one from a bay to spin again."
       : state.slots.idle
         ? "Stored Auto-Spinners bet $5 every 3 seconds for a chance at a payout."
         : "This machine will be stored as manual until you buy an Auto-Spinner.";
     const bays = [];
+    if (state.warehouse.doubleDown) {
+      bays.push(`<article class="warehouse-bay double-down-bay">
+        <div class="bay-art manual-bay"><span class="bay-light"></span><span class="bay-reels"><i>🔔</i><i>7</i><i>💎</i></span><span class="bay-plate">DOUBLE DOWN</span></div>
+        <div class="bay-copy"><span class="bay-status manual-status"><i></i> STORED</span><h3>Double Down Slot</h3><p>High-stakes machine · $10 per spin.</p><p class="bay-detail">Ready to return to the floor</p></div>
+        <button data-action="warehouse-retrieve-double-down" class="warehouse-action secondary">RETURN TO FLOOR <span>↗</span></button>
+      </article>`);
+    }
     for (let index = 0; index < state.warehouse.automatic; index += 1) {
       bays.push(`<article class="warehouse-bay auto-bay">
         <div class="bay-art"><span class="bay-light"></span><span class="bay-reels">${state.warehouse.lastSymbols.map((symbol) => `<i>${escapeHtml(symbol)}</i>`).join("")}</span><span class="bay-plate">LUCKY PENNY</span></div>
@@ -1085,6 +1099,10 @@
 
   function storeSlotMachine() {
     if (state.slots.count < 1) return;
+    if (spinning) {
+      notify("Wait for the current slot spin to finish before storing a machine.");
+      return;
+    }
     state.slots.count -= 1;
     state.slots.reels.pop();
     if (state.slots.count === 0) state.slots.spinProgress = 0;
@@ -1098,6 +1116,49 @@
     save();
     render();
     notify(state.slots.idle ? "Auto machine stored. It keeps rolling in the Warehouse." : "Machine stored. Bring it back whenever you like.");
+  }
+
+  function storeAllSlotMachines() {
+    if (state.slots.count < 2) return;
+    if (spinning) {
+      notify("Wait for the current slot spin to finish before storing machines.");
+      return;
+    }
+    const count = state.slots.count;
+    if (state.slots.idle) {
+      if (state.warehouse.automatic === 0) state.warehouse.spinProgress = 0;
+      state.warehouse.automatic += count;
+    } else state.warehouse.manual += count;
+    state.slots.count = 0;
+    state.slots.reels = [];
+    state.slots.spinProgress = 0;
+    addFeed(`${count} Lucky Penny machines moved into the Warehouse.`, "win", "▤");
+    save();
+    render();
+    notify(`${count} machines stored in separate Warehouse bays.`);
+  }
+
+  function storeDoubleDownMachine() {
+    if (!state.doubleDown.owned || state.warehouse.doubleDown) return;
+    if (spinning) {
+      notify("Wait for the current slot spin to finish before storing Double Down.");
+      return;
+    }
+    state.warehouse.doubleDown = true;
+    addFeed("The Double Down Slot moved into the Warehouse.", "win", "▤");
+    save();
+    render();
+    notify("Double Down stored in its own Warehouse bay.");
+  }
+
+  function retrieveDoubleDownMachine() {
+    if (!state.warehouse.doubleDown) return;
+    state.warehouse.doubleDown = false;
+    state.doubleDown.owned = true;
+    addFeed("The Double Down Slot returned to the floor.", "win", "↗");
+    save();
+    render();
+    notify("Double Down returned to the floor.");
   }
 
   function retrieveSlotMachine(type) {
@@ -1230,8 +1291,6 @@
   function syncAdminPanel() {
     document.getElementById("admin-cash-input").value = state.cash;
     document.getElementById("admin-slot-level").value = state.slots.level;
-    document.getElementById("admin-warehouse-manual").value = state.warehouse.manual;
-    document.getElementById("admin-warehouse-automatic").value = state.warehouse.automatic;
     document.getElementById("admin-auto-spinner").checked = state.slots.idle;
     document.getElementById("admin-double-down").checked = state.doubleDown.owned;
     document.getElementById("admin-computer").checked = state.computer;
@@ -1292,21 +1351,6 @@
     saveAdminEdit("Slot settings updated.");
   }
 
-  function applyAdminWarehouse() {
-    const manual = readAdminNumber("admin-warehouse-manual", "Manual Warehouse machines", 0, ADMIN_WAREHOUSE_LIMIT, true);
-    if (manual === null) return;
-    const automatic = readAdminNumber("admin-warehouse-automatic", "Auto-Spinner Warehouse machines", 0, ADMIN_WAREHOUSE_LIMIT, true);
-    if (automatic === null) return;
-    if (manual + automatic > ADMIN_WAREHOUSE_LIMIT) {
-      notify(`Warehouse inventory cannot exceed ${ADMIN_WAREHOUSE_LIMIT} machines.`);
-      return;
-    }
-    state.warehouse.manual = manual;
-    state.warehouse.automatic = automatic;
-    if (automatic === 0) state.warehouse.spinProgress = 0;
-    saveAdminEdit("Warehouse inventory updated.");
-  }
-
   function applyAdminUnlocks() {
     if (state.blackjack.hand?.phase === "playing" || state.poker.hand?.phase === "draw") {
       notify("Finish active card hands before changing table or bot unlocks.");
@@ -1325,7 +1369,9 @@
       return;
     }
     state.slots.idle = document.getElementById("admin-auto-spinner").checked;
-    state.doubleDown.owned = document.getElementById("admin-double-down").checked;
+    const doubleDownOwned = document.getElementById("admin-double-down").checked;
+    if (!doubleDownOwned) state.warehouse.doubleDown = false;
+    state.doubleDown.owned = doubleDownOwned;
     state.computer = document.getElementById("admin-computer").checked;
     state.blackjack.count = blackjackCount;
     state.blackjack.bots = blackjackBots;
@@ -1378,8 +1424,11 @@
     if (action === "show-floor") showPage("floor");
     else if (action === "show-warehouse") showPage("warehouse");
     else if (action === "warehouse-store") storeSlotMachine();
+    else if (action === "warehouse-store-all") storeAllSlotMachines();
+    else if (action === "warehouse-store-double-down") storeDoubleDownMachine();
     else if (action === "warehouse-retrieve-auto") retrieveSlotMachine("auto");
     else if (action === "warehouse-retrieve-manual") retrieveSlotMachine("manual");
+    else if (action === "warehouse-retrieve-double-down") retrieveDoubleDownMachine();
     else if (action === "buy-stock") buyStock(button.dataset.ticker);
     else if (action === "sell-stock") sellStock(button.dataset.ticker);
     else if (action.startsWith("buy-") || action === "upgrade-slot") purchase(action);
@@ -1402,7 +1451,6 @@
     else if (action === "admin-cash-add") applyAdminCash("add");
     else if (action === "admin-cash-remove") applyAdminCash("remove");
     else if (action === "admin-slots-apply") applyAdminSlots();
-    else if (action === "admin-warehouse-apply") applyAdminWarehouse();
     else if (action === "admin-unlocks-apply") applyAdminUnlocks();
     else if (action === "admin-rebirths-apply") applyAdminRebirths();
     else if (action === "admin-stats-apply") applyAdminStats();
