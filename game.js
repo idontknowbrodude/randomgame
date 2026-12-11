@@ -165,6 +165,7 @@
   let toastTimer;
   let spinning = false;
   let progressVersion = 0;
+  let adminFooterClicks = 0;
   let scene = 0;
   const toast = document.getElementById("toast");
 
@@ -1259,6 +1260,13 @@
     else if (action === "poker-toggle-card") togglePokerCard(Number(button.dataset.cardIndex));
     else if (action === "poker-draw") drawPoker();
     else if (action === "spin-roulette") spinRoulette();
+    else if (action === "footer-admin") {
+      adminFooterClicks += 1;
+      if (adminFooterClicks === 5) {
+        adminFooterClicks = 0;
+        openAdminPanel();
+      }
+    }
     else if (action === "close-admin") document.getElementById("admin-overlay").classList.add("hidden");
     else if (action === "restart-progress") restartProgress();
     else if (action === "rebirth") rebirth();
