@@ -1220,9 +1220,133 @@
 
   function openAdminPanel() {
     document.getElementById("roulette-bet").value = "10";
+    syncAdminPanel();
     document.getElementById("admin-overlay").classList.remove("hidden");
     document.getElementById("admin-close").focus();
     renderRoulette();
+  }
+
+  function syncAdminPanel() {
+    document.getElementById("admin-cash-input").value = state.cash;
+    document.getElementById("admin-slot-level").value = state.slots.level;
+    document.getElementById("admin-slot-count").value = state.slots.count;
+    document.getElementById("admin-slot-count").max = Math.max(
+      0,
+      PENNY_SLOT_LIMIT - state.warehouse.manual - state.warehouse.automatic,
+    );
+    document.getElementById("admin-auto-spinner").checked = state.slots.idle;
+    document.getElementById("admin-double-down").checked = state.doubleDown.owned;
+    document.getElementById("admin-computer").checked = state.computer;
+    document.getElementById("admin-blackjack-count").value = state.blackjack.count;
+    document.getElementById("admin-blackjack-bots").value = state.blackjack.bots;
+    document.getElementById("admin-poker-count").value = state.poker.count;
+    document.getElementById("admin-poker-bots").value = state.poker.bots;
+    document.getElementById("admin-rebirths").value = state.rebirths;
+    document.getElementById("admin-lifetime").value = state.lifetime;
+    document.getElementById("admin-spins").value = state.spins;
+    document.getElementById("admin-warehouse-spins").value = state.warehouse.spins;
+  }
+
+  function readAdminNumber(id, label, min, max, integer = false) {
+    const input = document.getElementById(id);
+    const raw = input.value.trim();
+    const value = Number(raw);
+    if (!raw || !Number.isFinite(value) || value < min || value > max || (integer && !Number.isInteger(value))) {
+      notify(`${label} must be ${integer ? "a whole number" : "a valid amount"} between ${min.toLocaleString("en-US")} and ${max.toLocaleString("en-US")}.`);
+      input.focus();
+      return null;
+    }
+    return value;
+  }
+
+  function saveAdminEdit(message) {
+    save();
+    render();
+    syncAdminPanel();
+    notify(message);
+  }
+
+  function applyAdminCash(mode) {
+    const amount = readAdminNumber("admin-cash-input", "Bankroll", 0, 1_000_000_000_000_000);
+    if (amount === null) return;
+    if (mode === "set") state.cash = amount;
+    else if (mode === "add") {
+      if (state.cash + amount > 1_000_000_000_000_000) {
+        notify("Bankroll cannot exceed $1,000,000,000,000,000.");
+        return;
+      }
+      state.cash += amount;
+    } else if (amount > state.cash) {
+      notify("You cannot remove more cash than the current bankroll.");
+      return;
+    } else state.cash -= amount;
+    saveAdminEdit("Bankroll updated.");
+  }
+
+  function applyAdminSlots() {
+    if (spinning) {
+      notify("Wait for the current slot spin to finish before changing slot settings.");
+      return;
+    }
+    const level = readAdminNumber("admin-slot-level", "Slot level", 1, 1_000_000, true);
+    if (level === null) return;
+    const maximumCount = Math.max(0, PENNY_SLOT_LIMIT - state.warehouse.manual - state.warehouse.automatic);
+    const count = readAdminNumber("admin-slot-count", "Machines on floor", 0, maximumCount, true);
+    if (count === null) return;
+    state.slots.level = level;
+    state.slots.count = count;
+    state.slots.reels = Array.from({ length: count }, (_, index) =>
+      state.slots.reels[index] || [...state.slots.lastSymbols]);
+    saveAdminEdit("Slot settings updated.");
+  }
+
+  function applyAdminUnlocks() {
+    if (state.blackjack.hand?.phase === "playing" || state.poker.hand?.phase === "draw") {
+      notify("Finish active card hands before changing table or bot unlocks.");
+      return;
+    }
+    const blackjackCount = readAdminNumber("admin-blackjack-count", "Blackjack tables", 0, 50, true);
+    if (blackjackCount === null) return;
+    const blackjackBots = readAdminNumber("admin-blackjack-bots", "Blackjack bots", 0, 50, true);
+    if (blackjackBots === null) return;
+    const pokerCount = readAdminNumber("admin-poker-count", "Poker tables", 0, 50, true);
+    if (pokerCount === null) return;
+    const pokerBots = readAdminNumber("admin-poker-bots", "Poker bots", 0, 50, true);
+    if (pokerBots === null) return;
+    if (blackjackBots > blackjackCount || pokerBots > pokerCount) {
+      notify("DealerBot counts cannot exceed their table counts.");
+      return;
+    }
+    state.slots.idle = document.getElementById("admin-auto-spinner").checked;
+    state.doubleDown.owned = document.getElementById("admin-double-down").checked;
+    state.computer = document.getElementById("admin-computer").checked;
+    state.blackjack.count = blackjackCount;
+    state.blackjack.bots = blackjackBots;
+    state.blackjack.botHands = state.blackjack.botHands.slice(0, blackjackBots);
+    state.poker.count = pokerCount;
+    state.poker.bots = pokerBots;
+    state.poker.botHands = state.poker.botHands.slice(0, pokerBots);
+    saveAdminEdit("Unlocks updated.");
+  }
+
+  function applyAdminRebirths() {
+    const rebirths = readAdminNumber("admin-rebirths", "Rebirth count", 0, 1_000_000, true);
+    if (rebirths === null) return;
+    state.rebirths = rebirths;
+    saveAdminEdit("Reputation updated.");
+  }
+
+  function applyAdminStats() {
+    const lifetime = readAdminNumber("admin-lifetime", "Lifetime earnings", 0, 1_000_000_000_000_000);
+    if (lifetime === null) return;
+    const spins = readAdminNumber("admin-spins", "Slot spins", 0, 1_000_000_000_000, true);
+    if (spins === null) return;
+    const warehouseSpins = readAdminNumber("admin-warehouse-spins", "Warehouse spins", 0, 1_000_000_000_000, true);
+    if (warehouseSpins === null) return;
+    state.lifetime = lifetime;
+    state.spins = spins;
+    state.warehouse.spins = warehouseSpins;
+    saveAdminEdit("Statistics updated.");
   }
 
   function restartProgress() {
@@ -1267,6 +1391,13 @@
         openAdminPanel();
       }
     }
+    else if (action === "admin-cash-set") applyAdminCash("set");
+    else if (action === "admin-cash-add") applyAdminCash("add");
+    else if (action === "admin-cash-remove") applyAdminCash("remove");
+    else if (action === "admin-slots-apply") applyAdminSlots();
+    else if (action === "admin-unlocks-apply") applyAdminUnlocks();
+    else if (action === "admin-rebirths-apply") applyAdminRebirths();
+    else if (action === "admin-stats-apply") applyAdminStats();
     else if (action === "close-admin") document.getElementById("admin-overlay").classList.add("hidden");
     else if (action === "restart-progress") restartProgress();
     else if (action === "rebirth") rebirth();

@@ -228,11 +228,79 @@
     <div class="admin-overlay hidden" id="admin-overlay" role="dialog" aria-modal="true" aria-labelledby="admin-title">
       <section class="admin-card">
         <button class="admin-close" id="admin-close" data-action="close-admin" aria-label="Close admin panel">×</button>
-        <p class="eyebrow">HOUSE ACCESS</p>
-        <h2 id="admin-title">Admin panel</h2>
-        <p>Manage your local game progress.</p>
-        <button class="admin-reset" data-action="restart-progress">RESTART PROGRESS</button>
-        <small>This permanently replaces your current saved game with a fresh start.</small>
+        <div class="admin-heading">
+          <div><p class="eyebrow">HOUSE ACCESS</p><h2 id="admin-title">Admin panel</h2></div>
+          <span class="admin-save-note">LOCAL SAVE</span>
+        </div>
+        <p class="admin-intro">Adjust your game state. Changes save locally as you apply them.</p>
+        <div class="admin-grid">
+          <section class="admin-section">
+            <h3>BANKROLL</h3>
+            <label class="admin-field" for="admin-cash-input">Amount / target bankroll
+              <input id="admin-cash-input" type="number" min="0" max="1000000000000000" step="0.01">
+            </label>
+            <div class="admin-actions">
+              <button data-action="admin-cash-set">SET</button>
+              <button data-action="admin-cash-add">ADD</button>
+              <button data-action="admin-cash-remove">REMOVE</button>
+            </div>
+          </section>
+          <section class="admin-section">
+            <h3>LUCKY PENNY SLOTS</h3>
+            <label class="admin-field" for="admin-slot-level">Slot level
+              <input id="admin-slot-level" type="number" min="1" max="1000000" step="1">
+            </label>
+            <label class="admin-field" for="admin-slot-count">Machines on floor
+              <input id="admin-slot-count" type="number" min="0" max="5" step="1">
+            </label>
+            <button class="admin-apply" data-action="admin-slots-apply">APPLY SLOT SETTINGS</button>
+          </section>
+          <section class="admin-section admin-unlocks">
+            <h3>UNLOCKS &amp; AUTOMATION</h3>
+            <label class="admin-check"><input id="admin-auto-spinner" type="checkbox"> Auto-Spinner</label>
+            <label class="admin-check"><input id="admin-double-down" type="checkbox"> Double Down slot</label>
+            <label class="admin-check"><input id="admin-computer" type="checkbox"> Market Computer</label>
+            <div class="admin-count-grid">
+              <label class="admin-field" for="admin-blackjack-count">Blackjack tables
+                <input id="admin-blackjack-count" type="number" min="0" max="50" step="1">
+              </label>
+              <label class="admin-field" for="admin-blackjack-bots">Blackjack bots
+                <input id="admin-blackjack-bots" type="number" min="0" max="50" step="1">
+              </label>
+              <label class="admin-field" for="admin-poker-count">Poker tables
+                <input id="admin-poker-count" type="number" min="0" max="50" step="1">
+              </label>
+              <label class="admin-field" for="admin-poker-bots">Poker bots
+                <input id="admin-poker-bots" type="number" min="0" max="50" step="1">
+              </label>
+            </div>
+            <button class="admin-apply" data-action="admin-unlocks-apply">APPLY UNLOCKS</button>
+          </section>
+          <section class="admin-section">
+            <h3>REPUTATION</h3>
+            <label class="admin-field" for="admin-rebirths">Rebirth count
+              <input id="admin-rebirths" type="number" min="0" max="1000000" step="1">
+            </label>
+            <button class="admin-apply" data-action="admin-rebirths-apply">APPLY REPUTATION</button>
+          </section>
+          <section class="admin-section">
+            <h3>STATISTICS</h3>
+            <label class="admin-field" for="admin-lifetime">Lifetime earnings
+              <input id="admin-lifetime" type="number" min="0" max="1000000000000000" step="0.01">
+            </label>
+            <label class="admin-field" for="admin-spins">Slot spins
+              <input id="admin-spins" type="number" min="0" max="1000000000000" step="1">
+            </label>
+            <label class="admin-field" for="admin-warehouse-spins">Warehouse spins
+              <input id="admin-warehouse-spins" type="number" min="0" max="1000000000000" step="1">
+            </label>
+            <button class="admin-apply" data-action="admin-stats-apply">APPLY STATS</button>
+          </section>
+        </div>
+        <div class="admin-danger-zone">
+          <div><strong>Start over</strong><small>Permanently replace this local save with a fresh game.</small></div>
+          <button class="admin-reset" data-action="restart-progress">RESTART PROGRESS</button>
+        </div>
       </section>
     </div>
 
