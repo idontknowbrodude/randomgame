@@ -4,7 +4,6 @@
   const SAVE_KEY = "house-of-chance-save-v1";
   const ADMIN_CODE = "112212";
   const SPIN_COST = 5;
-  const PENNY_SLOT_LIMIT = 5;
   const DOUBLE_DOWN_BET = 10;
   const BLACKJACK_BET = 20;
   const POKER_BET = 35;
@@ -50,6 +49,7 @@
     blackjack: { count: 0, bots: 0, botProgress: 0, hand: null, botHands: [], lastResult: "" },
     poker: { count: 0, bots: 0, botProgress: 0, hand: null, botHands: [], lastResult: "" },
     roulette: { rotation: 0, lastNumber: null, spinning: false, pending: null },
+    minigames: { chicken: null, chickenResult: "", cupPong: "", iceFishing: "" },
     computer: false,
     shares: { LUX: 0, CHP: 0, NVA: 0 },
     stocks: STOCKS.map((stock) => ({ price: stock.base, history: [...stock.history], previous: stock.base })),
@@ -75,6 +75,14 @@
           ...(saved.roulette || {}),
           spinning: false,
           pending: saved.roulette?.pending || null,
+        },
+        minigames: {
+          ...initial.minigames,
+          ...(saved.minigames || {}),
+          chicken: Number.isFinite(saved.minigames?.chicken?.bet) && saved.minigames.chicken.bet > 0
+            && Number.isInteger(saved.minigames.chicken.steps) && saved.minigames.chicken.steps >= 0
+            ? saved.minigames.chicken
+            : null,
         },
         slots: {
           ...initial.slots,
@@ -454,9 +462,11 @@
       lastSaveAt = Date.now();
       document.getElementById("save-status").textContent = "SAVED LOCALLY";
       document.getElementById("warehouse-save-status").textContent = "SAVED LOCALLY";
+      document.getElementById("minigames-save-status").textContent = "SAVED LOCALLY";
     } catch (error) {
       document.getElementById("save-status").textContent = "SAVE UNAVAILABLE";
       document.getElementById("warehouse-save-status").textContent = "SAVE UNAVAILABLE";
+      document.getElementById("minigames-save-status").textContent = "SAVE UNAVAILABLE";
       console.warn("Could not save the game.", error);
     }
   }
@@ -524,8 +534,8 @@
     const availableComputer = state.rebirths >= 1;
     const rows = [
       shopItem({
-        key: "slot", icon: "✳", name: "Lucky Penny Slot", desc: `Add a machine · Owned: ${pennySlotCount()}/${PENNY_SLOT_LIMIT}`,
-        price: priceFor("slot"), disabled: state.cash < priceFor("slot") || pennySlotCount() >= PENNY_SLOT_LIMIT, owned: pennySlotCount() >= PENNY_SLOT_LIMIT, action: "buy-slot",
+        key: "slot", icon: "✳", name: "Lucky Penny Slot", desc: `Add a machine · Owned: ${pennySlotCount()}`,
+        price: priceFor("slot"), disabled: state.cash < priceFor("slot"), action: "buy-slot",
       }),
       shopItem({
         key: "slotUpgrade", icon: "↗", name: "Tune-up Kit", desc: "Upgrade all slots · boosts payouts",
@@ -668,6 +678,128 @@
     } else {
       addFeed(`Roulette · ${spinData.number} ${color} · lost ${preciseMoney(spinData.bet)}`, "loss", "◉");
     }
+  }
+
+  function minigameBet() {
+    const raw = document.getElementById("minigame-bet").value.trim();
+    const bet = Number(raw);
+    if (!raw || !Number.isFinite(bet) || bet <= 0 || bet > state.cash) {
+      notify("Enter a positive bet you can cover with your bankroll.");
+      return null;
+    }
+    return bet;
+  }
+
+  function chickenMultiplier(steps) {
+    return 1.2 ** steps;
+  }
+
+  function renderMinigames() {
+    const chicken = state.minigames.chicken;
+    document.getElementById("minigame-cash").textContent = money(state.cash);
+    const chickenStatus = document.getElementById("chicken-status");
+    const chickenTrail = document.getElementById("chicken-trail");
+    chickenStatus.textContent = chicken
+      ? `Step ${chicken.steps} · ${chickenMultiplier(chicken.steps).toFixed(2)}× · bet ${preciseMoney(chicken.bet)}`
+      : state.minigames.chickenResult || "Set a bet, then guide your chicken across the road.";
+    const visibleStep = Math.min(chicken?.steps || 0, 7);
+    chickenTrail.innerHTML = Array.from({ length: 8 }, (_, index) =>
+      `<span class="road-step ${chicken && index < visibleStep ? "crossed" : ""}">${index < visibleStep ? "✓" : index === visibleStep && chicken ? "🐔" : "·"}</span>`).join("");
+    document.getElementById("chicken-start").classList.toggle("hidden", Boolean(chicken));
+    document.getElementById("chicken-cross").classList.toggle("hidden", !chicken);
+    document.getElementById("chicken-cashout").classList.toggle("hidden", !chicken || chicken.steps < 1);
+    document.getElementById("chicken-cross").disabled = !chicken || !Number.isFinite(chickenMultiplier((chicken?.steps || 0) + 1));
+    document.getElementById("chicken-cashout").disabled = !chicken || !Number.isFinite(chicken.bet * chickenMultiplier(chicken.steps));
+    document.getElementById("cup-pong-status").textContent = state.minigames.cupPong || "Pick a cup and see if you sink the winning shot.";
+    document.getElementById("ice-fishing-status").textContent = state.minigames.iceFishing || "Choose a hole and see what bites.";
+    document.querySelectorAll(".cup-choice, .ice-hole").forEach((button) => { button.disabled = false; });
+    document.getElementById("cup-pong-status").classList.toggle("mini-result", Boolean(state.minigames.cupPong));
+    document.getElementById("ice-fishing-status").classList.toggle("mini-result", Boolean(state.minigames.iceFishing));
+  }
+
+  function startChickenRoad() {
+    if (state.minigames.chicken) return;
+    const bet = minigameBet();
+    if (bet === null || !charge(bet)) return;
+    state.minigames.chicken = { bet, steps: 0 };
+    addFeed(`Chicken Road · started with a ${preciseMoney(bet)} bet.`, "", "🐔");
+    save();
+    render();
+  }
+
+  function crossChickenRoad() {
+    const run = state.minigames.chicken;
+    if (!run) return;
+    if (Math.random() < 0.2) {
+      state.minigames.chicken = null;
+      state.minigames.chickenResult = "The road got you. Your bet is lost.";
+      addFeed(`Chicken Road · lost ${preciseMoney(run.bet)} after ${run.steps} safe step${run.steps === 1 ? "" : "s"}.`, "loss", "🐔");
+      notify("The chicken got caught. Better luck next crossing.");
+    } else {
+      run.steps += 1;
+      state.minigames.chickenResult = "";
+      addFeed(`Chicken Road · safely crossed step ${run.steps}.`, "win", "🐔");
+      notify(`Safe crossing! Cash out at ${chickenMultiplier(run.steps).toFixed(2)}× or keep going.`);
+    }
+    save();
+    render();
+  }
+
+  function cashOutChickenRoad() {
+    const run = state.minigames.chicken;
+    if (!run || run.steps < 1) return;
+    const payout = run.bet * chickenMultiplier(run.steps);
+    if (!earn(payout, `Chicken Road · cashed out at ${chickenMultiplier(run.steps).toFixed(2)}× · ${money(payout)} payout`, "win", "🐔")) return;
+    state.minigames.chicken = null;
+    state.minigames.chickenResult = `Cashed out at ${chickenMultiplier(run.steps).toFixed(2)}× — ${money(payout)} paid.`;
+    notify(`Cashed out for ${money(payout)}!`, true);
+    save();
+    render();
+  }
+
+  function playCupPong(cupIndex) {
+    if (!Number.isInteger(cupIndex) || cupIndex < 0 || cupIndex > 5) return;
+    const bet = minigameBet();
+    if (bet === null || !charge(bet)) return;
+    const winningCup = Math.floor(Math.random() * 6);
+    if (cupIndex === winningCup) {
+      const payout = bet * 4;
+      if (!earn(payout, `Cup Pong · sunk cup ${cupIndex + 1} · ${money(payout)} payout`, "win", "🥤")) {
+        state.cash += bet;
+        return;
+      }
+      state.minigames.cupPong = `Sunk it! Cup ${winningCup + 1} pays 4× — ${money(payout)}.`;
+      notify(`Cup Pong! You won ${money(payout)}.`, true);
+    } else {
+      state.minigames.cupPong = `Missed. The winning cup was ${winningCup + 1}; your ${preciseMoney(bet)} bet is lost.`;
+      addFeed(`Cup Pong · missed cup ${cupIndex + 1}; winning cup ${winningCup + 1}.`, "loss", "🥤");
+      notify("Missed the cup. Try another shot.");
+    }
+    save();
+    render();
+  }
+
+  function playIceFishing(holeIndex) {
+    if (!Number.isInteger(holeIndex) || holeIndex < 0 || holeIndex > 4) return;
+    const bet = minigameBet();
+    if (bet === null || !charge(bet)) return;
+    const catches = [0, 0, 1.5, 2, 5];
+    const multiplier = catches[Math.floor(Math.random() * catches.length)];
+    if (multiplier > 0) {
+      const payout = bet * multiplier;
+      if (!earn(payout, `Ice Fishing · caught a ${multiplier}× fish · ${money(payout)} payout`, "win", "🐟")) {
+        state.cash += bet;
+        return;
+      }
+      state.minigames.iceFishing = `A ${multiplier}× fish! Hole ${holeIndex + 1} paid ${money(payout)}.`;
+      notify(`Nice catch! You won ${money(payout)}.`, multiplier >= 5);
+    } else {
+      state.minigames.iceFishing = `No bite at hole ${holeIndex + 1}. Your ${preciseMoney(bet)} bet is lost.`;
+      addFeed(`Ice Fishing · no bite at hole ${holeIndex + 1}.`, "loss", "🐟");
+      notify("No bite this time. Keep fishing.");
+    }
+    save();
+    render();
   }
 
   function renderRoulette() {
@@ -870,6 +1002,7 @@
     renderActivity();
     renderWarehouse();
     renderRoulette();
+    renderMinigames();
   }
 
   function charge(amount) {
@@ -882,9 +1015,14 @@
   }
 
   function earn(amount, reason, kind = "win", icon = "+") {
+    if (!Number.isFinite(state.cash + amount) || !Number.isFinite(state.lifetime + amount)) {
+      notify("That payout exceeds the game's numeric range.");
+      return false;
+    }
     state.cash += amount;
     state.lifetime += amount;
     addFeed(reason, kind, icon);
+    return true;
   }
 
   function spin(type = "penny", index = 0) {
@@ -1178,11 +1316,10 @@
   }
 
   function showPage(page) {
-    const warehouseOpen = page === "warehouse";
-    document.getElementById("floor-page").classList.toggle("hidden", warehouseOpen);
-    document.getElementById("warehouse-page").classList.toggle("hidden", !warehouseOpen);
-    document.querySelector('[data-action="show-floor"]').classList.toggle("active", !warehouseOpen);
-    document.querySelector('[data-action="show-warehouse"]').classList.toggle("active", warehouseOpen);
+    for (const name of ["floor", "warehouse", "minigames"]) {
+      document.getElementById(`${name}-page`).classList.toggle("hidden", name !== page);
+      document.querySelector(`[data-action="show-${name}"]`).classList.toggle("active", name === page);
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -1226,7 +1363,6 @@
       notify("The Computer needs one rebirth to unlock.");
       return;
     }
-    if (item.key === "slot" && pennySlotCount() >= PENNY_SLOT_LIMIT) return;
     if (item.key === "doubleDown" && state.doubleDown.owned) return;
     if (item.key === "blackjackBot" && state.blackjack.bots >= state.blackjack.count) return;
     if (item.key === "pokerBot" && state.poker.bots >= state.poker.count) return;
@@ -1304,12 +1440,14 @@
     document.getElementById("admin-warehouse-spins").value = state.warehouse.spins;
   }
 
-  function readAdminNumber(id, label, min, max, integer = false) {
+  function readAdminNumber(id, label, min, max = Infinity, integer = false) {
     const input = document.getElementById(id);
     const raw = input.value.trim();
     const value = Number(raw);
     if (!raw || !Number.isFinite(value) || value < min || value > max || (integer && !Number.isInteger(value))) {
-      notify(`${label} must be ${integer ? "a whole number" : "a valid amount"} between ${min.toLocaleString("en-US")} and ${max.toLocaleString("en-US")}.`);
+      notify(Number.isFinite(max)
+        ? `${label} must be ${integer ? "a whole number" : "a valid amount"} between ${min.toLocaleString("en-US")} and ${max.toLocaleString("en-US")}.`
+        : `${label} must be ${integer ? "a whole number" : "a valid amount"} of at least ${min.toLocaleString("en-US")}.`);
       input.focus();
       return null;
     }
@@ -1324,12 +1462,12 @@
   }
 
   function applyAdminCash(mode) {
-    const amount = readAdminNumber("admin-cash-input", "Bankroll", 0, 1_000_000_000_000_000);
+    const amount = readAdminNumber("admin-cash-input", "Bankroll", 0);
     if (amount === null) return;
     if (mode === "set") state.cash = amount;
     else if (mode === "add") {
-      if (state.cash + amount > 1_000_000_000_000_000) {
-        notify("Bankroll cannot exceed $1,000,000,000,000,000.");
+      if (!Number.isFinite(state.cash + amount)) {
+        notify("That bankroll exceeds the game's numeric range.");
         return;
       }
       state.cash += amount;
@@ -1345,7 +1483,7 @@
       notify("Wait for the current slot spin to finish before changing slot settings.");
       return;
     }
-    const level = readAdminNumber("admin-slot-level", "Slot level", 1, 1_000_000, true);
+    const level = readAdminNumber("admin-slot-level", "Slot level", 1, Infinity, true);
     if (level === null) return;
     state.slots.level = level;
     saveAdminEdit("Slot settings updated.");
@@ -1383,18 +1521,18 @@
   }
 
   function applyAdminRebirths() {
-    const rebirths = readAdminNumber("admin-rebirths", "Rebirth count", 0, 1_000_000, true);
+    const rebirths = readAdminNumber("admin-rebirths", "Rebirth count", 0, Infinity, true);
     if (rebirths === null) return;
     state.rebirths = rebirths;
     saveAdminEdit("Reputation updated.");
   }
 
   function applyAdminStats() {
-    const lifetime = readAdminNumber("admin-lifetime", "Lifetime earnings", 0, 1_000_000_000_000_000);
+    const lifetime = readAdminNumber("admin-lifetime", "Lifetime earnings", 0);
     if (lifetime === null) return;
-    const spins = readAdminNumber("admin-spins", "Slot spins", 0, 1_000_000_000_000, true);
+    const spins = readAdminNumber("admin-spins", "Slot spins", 0, Infinity, true);
     if (spins === null) return;
-    const warehouseSpins = readAdminNumber("admin-warehouse-spins", "Warehouse spins", 0, 1_000_000_000_000, true);
+    const warehouseSpins = readAdminNumber("admin-warehouse-spins", "Warehouse spins", 0, Infinity, true);
     if (warehouseSpins === null) return;
     state.lifetime = lifetime;
     state.spins = spins;
@@ -1423,6 +1561,7 @@
     const { action } = button.dataset;
     if (action === "show-floor") showPage("floor");
     else if (action === "show-warehouse") showPage("warehouse");
+    else if (action === "show-minigames") showPage("minigames");
     else if (action === "warehouse-store") storeSlotMachine();
     else if (action === "warehouse-store-all") storeAllSlotMachines();
     else if (action === "warehouse-store-double-down") storeDoubleDownMachine();
@@ -1440,6 +1579,11 @@
     else if (action === "poker-toggle-card") togglePokerCard(Number(button.dataset.cardIndex));
     else if (action === "poker-draw") drawPoker();
     else if (action === "spin-roulette") spinRoulette();
+    else if (action === "chicken-start") startChickenRoad();
+    else if (action === "chicken-cross") crossChickenRoad();
+    else if (action === "chicken-cashout") cashOutChickenRoad();
+    else if (action === "cup-pong") playCupPong(Number(button.dataset.cup));
+    else if (action === "ice-fishing") playIceFishing(Number(button.dataset.hole));
     else if (action === "footer-admin") {
       adminFooterClicks += 1;
       if (adminFooterClicks === 5) {

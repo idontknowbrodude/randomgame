@@ -597,6 +597,48 @@ h1 span { color: #ffd87d; text-shadow: 0 0 18px #f3b84e40; }
   .warehouse-bay { grid-template-columns: 88px minmax(0, 1fr); padding: 11px; gap: 9px; }
 }
 
+.minigames-page { padding-top: 37px; }
+.minigame-bankroll { min-width: 175px; padding: 12px 17px; border: 1px solid #674334; background: #190f11aa; }
+.minigame-bankroll span { display: block; color: #ad9076; font: 8px var(--mono); letter-spacing: .7px; }
+.minigame-bankroll strong { display: block; margin-top: 5px; color: #ffe2a5; font: 600 22px var(--display); overflow-wrap: anywhere; }
+.minigame-bet-panel { display: grid; grid-template-columns: auto minmax(180px, 320px) 1fr; align-items: center; gap: 12px; margin-bottom: 16px; padding: 15px 18px; border-radius: 6px; }
+.minigame-bet-panel > label { color: #c2a77e; font: 8px var(--mono); letter-spacing: .8px; }
+.minigame-bet-panel .roulette-bet-field { min-width: 0; }
+.minigame-bet-panel > p { margin: 0; color: #b09a84; font-size: 10px; }
+.minigame-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+.minigame-card { min-width: 0; padding: 19px; border-radius: 6px; background: radial-gradient(ellipse at 50% 0, #52322044, transparent 62%), linear-gradient(145deg, #211719ee, #170f11f2 72%); }
+.minigame-card-heading { display: flex; align-items: center; gap: 11px; }
+.minigame-icon { display: grid; flex: 0 0 42px; height: 42px; place-items: center; border: 1px solid #956c40; background: #35251a; font-size: 21px; }
+.minigame-card-heading .eyebrow { margin-bottom: 4px; color: #c39567; font-size: 8px; }
+.minigame-card-heading h2 { margin: 0; color: #ffe8c7; font: 600 18px var(--display); }
+.minigame-card > p { min-height: 48px; margin: 15px 0 12px; color: #c3ad97; font-size: 10px; line-height: 1.55; }
+.chicken-trail { display: flex; justify-content: space-between; gap: 5px; margin: 12px 0; padding: 9px; border: 1px solid #624b33; background: repeating-linear-gradient(90deg, #231b17 0 12%, #30231a 12% 24%); }
+.road-step { display: grid; flex: 1; min-width: 18px; height: 35px; place-items: center; border: 1px solid #57412f; background: #171412; color: #7d6a56; font-size: 17px; }
+.road-step.crossed { color: #f5cd79; }
+.minigame-status { display: flex; min-height: 42px; align-items: center; margin: 9px 0; color: #b39c87; font-size: 10px; line-height: 1.5; }
+.minigame-status.mini-result { color: #ffdf91; }
+.minigame-actions { display: flex; gap: 7px; }
+.minigame-actions .table-play { min-height: 39px; border: 1px solid #865333; border-radius: 3px; background: linear-gradient(180deg, #583027, #3a2020); color: #ffe0aa; }
+.minigame-actions .table-play:hover:not(:disabled) { background: linear-gradient(180deg, #80432c, #522624); }
+.cup-rack { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+.cup-choice, .ice-hole { display: grid; min-height: 54px; place-items: center; border: 1px solid #805333; border-radius: 4px; background: linear-gradient(145deg, #36241d, #211615); color: #ffe0aa; cursor: pointer; font-size: 24px; transition: transform .15s, border-color .15s, background .15s; }
+.cup-choice:hover, .ice-hole:hover { transform: translateY(-2px); border-color: #ffd27b; background: #4a2d22; }
+.ice-holes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin: 14px 0; }
+.ice-hole { min-width: 0; min-height: 54px; font-size: 21px; }
+
+@media (max-width: 920px) {
+  .minigame-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .minigame-grid { grid-template-columns: 1fr; }
+  .minigame-card > p { min-height: 0; }
+  .minigame-bet-panel { grid-template-columns: 1fr; gap: 8px; }
+}
+@media (max-width: 560px) {
+  .minigames-page { padding-top: 22px; }
+  .minigame-bankroll { width: 100%; }
+}
+
 .slot-machine-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 18px; }
 .slot-machine-list .slot-machine { width: 100%; min-width: 0; margin: 0; padding: 12px; }
 .slot-machine-list .cabinet-marquee { height: 56px; margin: 0 4px 10px; }

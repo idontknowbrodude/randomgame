@@ -21,6 +21,7 @@
         <nav class="game-nav" aria-label="Casino pages">
           <button class="nav-tab active" data-action="show-floor"><span>♣</span> FLOOR</button>
           <button class="nav-tab" data-action="show-warehouse"><span>▣</span> WAREHOUSE <b id="warehouse-nav-count">0</b></button>
+          <button class="nav-tab" data-action="show-minigames"><span>🎮</span> MINIGAMES</button>
         </nav>
         <div class="topbar-right">
           <span class="live-pill"><i></i> SIMULATION LIVE</span>
@@ -218,6 +219,61 @@
           </div>
           <footer class="footer"><button type="button" class="footer-brand-trigger" data-action="footer-admin">HOUSE OF CHANCE <b>✳</b></button><span>YOUR MACHINES. YOUR EMPIRE.</span><span id="warehouse-save-status">SAVED LOCALLY</span></footer>
         </section>
+
+        <section class="game-page minigames-page hidden" id="minigames-page">
+          <div class="warehouse-hero">
+            <div>
+              <p class="eyebrow">SIDE QUESTS <span class="eyebrow-star">✳</span></p>
+              <h1>Mini<span>games.</span></h1>
+              <p class="welcome-copy">Bet from your bankroll, play a quick round, and see what luck brings.</p>
+            </div>
+            <div class="minigame-bankroll"><span>BANKROLL</span><strong id="minigame-cash">$0</strong></div>
+          </div>
+          <section class="panel minigame-bet-panel">
+            <label for="minigame-bet">BET AMOUNT</label>
+            <div class="roulette-bet-field"><span>$</span><input id="minigame-bet" type="number" min="0.01" step="any" value="10" inputmode="decimal"></div>
+            <p>Wagers use your casino bankroll. There is no set bet ceiling.</p>
+          </section>
+          <div class="minigame-grid">
+            <article class="panel minigame-card chicken-card">
+              <div class="minigame-card-heading"><span class="minigame-icon">🐔</span><div><p class="eyebrow">RISK &amp; CASH OUT</p><h2>Chicken Road</h2></div></div>
+              <p>Cross one more lane to grow your multiplier. There’s a 1-in-5 chance each crossing ends the run.</p>
+              <div class="chicken-trail" id="chicken-trail" aria-label="Chicken Road progress"></div>
+              <div class="minigame-status" id="chicken-status" aria-live="polite"></div>
+              <div class="minigame-actions">
+                <button class="table-play" id="chicken-start" data-action="chicken-start">START RUN</button>
+                <button class="table-play hidden" id="chicken-cross" data-action="chicken-cross">CROSS THE ROAD</button>
+                <button class="table-play hidden" id="chicken-cashout" data-action="chicken-cashout">CASH OUT</button>
+              </div>
+            </article>
+            <article class="panel minigame-card">
+              <div class="minigame-card-heading"><span class="minigame-icon">🥤</span><div><p class="eyebrow">AIM YOUR SHOT</p><h2>Cup Pong</h2></div></div>
+              <p>Choose one of six cups. Sink the winning shot to collect 4× your bet.</p>
+              <div class="cup-rack" aria-label="Choose a cup">
+                <button class="cup-choice" data-action="cup-pong" data-cup="0" aria-label="Choose cup 1">🥤</button>
+                <button class="cup-choice" data-action="cup-pong" data-cup="1" aria-label="Choose cup 2">🥤</button>
+                <button class="cup-choice" data-action="cup-pong" data-cup="2" aria-label="Choose cup 3">🥤</button>
+                <button class="cup-choice" data-action="cup-pong" data-cup="3" aria-label="Choose cup 4">🥤</button>
+                <button class="cup-choice" data-action="cup-pong" data-cup="4" aria-label="Choose cup 5">🥤</button>
+                <button class="cup-choice" data-action="cup-pong" data-cup="5" aria-label="Choose cup 6">🥤</button>
+              </div>
+              <div class="minigame-status" id="cup-pong-status" aria-live="polite"></div>
+            </article>
+            <article class="panel minigame-card">
+              <div class="minigame-card-heading"><span class="minigame-icon">🐟</span><div><p class="eyebrow">FISH FOR A MULTIPLIER</p><h2>Ice Fishing</h2></div></div>
+              <p>Pick a hole and drop your line. Fish can pay 1.5×, 2×, or 5×; sometimes there’s no bite.</p>
+              <div class="ice-holes" aria-label="Choose a fishing hole">
+                <button class="ice-hole" data-action="ice-fishing" data-hole="0" aria-label="Fish at hole 1">🕳️</button>
+                <button class="ice-hole" data-action="ice-fishing" data-hole="1" aria-label="Fish at hole 2">🕳️</button>
+                <button class="ice-hole" data-action="ice-fishing" data-hole="2" aria-label="Fish at hole 3">🕳️</button>
+                <button class="ice-hole" data-action="ice-fishing" data-hole="3" aria-label="Fish at hole 4">🕳️</button>
+                <button class="ice-hole" data-action="ice-fishing" data-hole="4" aria-label="Fish at hole 5">🕳️</button>
+              </div>
+              <div class="minigame-status" id="ice-fishing-status" aria-live="polite"></div>
+            </article>
+          </div>
+          <footer class="footer"><button type="button" class="footer-brand-trigger" data-action="footer-admin">HOUSE OF CHANCE <b>✳</b></button><span>JUST A GAME. ALWAYS PLAY FOR FUN.</span><span id="minigames-save-status">SAVED LOCALLY</span></footer>
+        </section>
       </main>
     </div>
 
@@ -250,7 +306,7 @@
           <section class="admin-section">
             <h3>BANKROLL</h3>
             <label class="admin-field" for="admin-cash-input">Amount / target bankroll
-              <input id="admin-cash-input" type="number" min="0" max="1000000000000000" step="0.01">
+              <input id="admin-cash-input" type="number" min="0" step="any">
             </label>
             <div class="admin-actions">
               <button data-action="admin-cash-set">SET</button>
@@ -261,7 +317,7 @@
           <section class="admin-section">
             <h3>LUCKY PENNY SLOTS</h3>
             <label class="admin-field" for="admin-slot-level">Slot level
-              <input id="admin-slot-level" type="number" min="1" max="1000000" step="1">
+              <input id="admin-slot-level" type="number" min="1" step="1">
             </label>
             <button class="admin-apply" data-action="admin-slots-apply">APPLY SLOT SETTINGS</button>
           </section>
@@ -289,20 +345,20 @@
           <section class="admin-section">
             <h3>REPUTATION</h3>
             <label class="admin-field" for="admin-rebirths">Rebirth count
-              <input id="admin-rebirths" type="number" min="0" max="1000000" step="1">
+              <input id="admin-rebirths" type="number" min="0" step="1">
             </label>
             <button class="admin-apply" data-action="admin-rebirths-apply">APPLY REPUTATION</button>
           </section>
           <section class="admin-section">
             <h3>STATISTICS</h3>
             <label class="admin-field" for="admin-lifetime">Lifetime earnings
-              <input id="admin-lifetime" type="number" min="0" max="1000000000000000" step="0.01">
+              <input id="admin-lifetime" type="number" min="0" step="any">
             </label>
             <label class="admin-field" for="admin-spins">Slot spins
-              <input id="admin-spins" type="number" min="0" max="1000000000000" step="1">
+              <input id="admin-spins" type="number" min="0" step="1">
             </label>
             <label class="admin-field" for="admin-warehouse-spins">Warehouse spins
-              <input id="admin-warehouse-spins" type="number" min="0" max="1000000000000" step="1">
+              <input id="admin-warehouse-spins" type="number" min="0" step="1">
             </label>
             <button class="admin-apply" data-action="admin-stats-apply">APPLY STATS</button>
           </section>
