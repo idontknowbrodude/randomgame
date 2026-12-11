@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101512">
+    <meta name="description" content="Build a gambling empire in this idle casino simulator.">
+    <title>House of Chance — Idle Casino</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell" id="game-app">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="House of Chance home">
+          <span class="brand-mark">H<span>✳</span></span>
+          <span>HOUSE<span class="brand-light"> OF CHANCE</span></span>
+        </a>
+        <nav class="game-nav" aria-label="Casino pages">
+          <button class="nav-tab active" data-action="show-floor"><span>♣</span> FLOOR</button>
+          <button class="nav-tab" data-action="show-warehouse"><span>▣</span> WAREHOUSE <b id="warehouse-nav-count">0</b></button>
+        </nav>
+        <div class="topbar-right">
+          <span class="live-pill"><i></i> SIMULATION LIVE</span>
+          <button class="icon-button story-button" data-action="replay-story" aria-label="Replay the story" title="Replay the story">↗</button>
+        </div>
+      </header>
+
+      <main>
+        <div class="game-page" id="floor-page">
+        <section class="welcome-row">
+          <div>
+            <p class="eyebrow">WELCOME TO THE FLOOR <span class="eyebrow-star">✳</span></p>
+            <h1>Your night starts <span>now.</span></h1>
+            <p class="welcome-copy">Take a seat. Spin a little. Build a house of your own.</p>
+          </div>
+          <div class="stats">
+            <div class="stat-card">
+              <span class="stat-label">BANKROLL</span>
+              <strong id="cash-stat">$0</strong>
+              <span class="stat-note">ready to play</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">DEALERBOTS</span>
+              <strong id="income-stat">$0</strong>
+              <span class="stat-note">playing live hands</span>
+            </div>
+            <div class="stat-card prestige-stat">
+              <span class="stat-label">REPUTATION</span>
+              <strong><span id="rebirth-stat">0</span> <span class="tiny-star">✦</span></strong>
+              <span class="stat-note">rebirths</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="main-grid">
+          <div class="primary-column">
+            <section class="panel slot-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">YOUR FIRST INVESTMENT</p>
+                  <h2>The Lucky Penny <span class="machine-tag">LVL <b id="slot-level">1</b></span></h2>
+                </div>
+                <div class="machine-count"><span id="slot-count">1</span><small>MACHINES</small></div>
+              </div>
+              <div class="slot-machine-list" id="slot-machines"></div>
+              <div class="slot-footer">
+                <span><i class="pulse-dot"></i><span id="slot-status">Your first spin is waiting.</span></span>
+                <span id="slot-income-note">No passive income yet</span>
+              </div>
+            </section>
+
+            <section class="panel slot-panel double-down-panel hidden" id="double-down-panel">
+              <div class="panel-heading">
+                <div><p class="eyebrow">HIGH-STAKES FLOOR</p><h2>Double Down <span class="machine-tag">BET $10</span></h2></div>
+                <div class="machine-count"><span>1</span><small>MACHINE</small></div>
+              </div>
+              <div id="double-down-machine"></div>
+            </section>
+
+            <section class="games-section">
+              <div class="section-heading">
+                <div><p class="eyebrow">THE FLOOR</p><h2>More ways to play</h2></div>
+                <span class="section-note">Build it. Then let it run.</span>
+              </div>
+              <div class="game-cards" id="game-cards"></div>
+              <section class="panel roulette-panel">
+                <div class="roulette-heading">
+                  <div><p class="eyebrow">THE WHEEL</p><h2>European Roulette</h2></div>
+                  <span class="roulette-live"><i></i> OPEN</span>
+                </div>
+                <div class="roulette-layout">
+                  <div class="roulette-wheel-wrap">
+                    <span class="roulette-pointer"></span>
+                    <div class="roulette-wheel" id="roulette-wheel" aria-label="European roulette wheel"></div>
+                    <div class="roulette-result" id="roulette-result" aria-live="polite">Place your bet</div>
+                  </div>
+                  <div class="roulette-controls">
+                    <label for="roulette-bet">BET AMOUNT</label>
+                    <div class="roulette-bet-field"><span>$</span><input id="roulette-bet" type="number" min="0.01" step="0.01" value="10" inputmode="decimal"></div>
+                    <label for="roulette-choice">BET ON</label>
+                    <select id="roulette-choice">
+                      <option value="red">Red · 2×</option>
+                      <option value="black">Black · 2×</option>
+                      <option value="even">Even · 2×</option>
+                      <option value="odd">Odd · 2×</option>
+                      <option value="number">Single number · 36×</option>
+                    </select>
+                    <label for="roulette-number" id="roulette-number-label">NUMBER</label>
+                    <select id="roulette-number"></select>
+                    <button class="spin-button roulette-spin-button" data-action="spin-roulette" id="roulette-spin-button">SPIN THE WHEEL <span class="button-shortcut">UP TO YOUR BANKROLL</span></button>
+                    <p class="roulette-note">Single-zero wheel · red/black and odd/even pay 2×; a number pays 36×.</p>
+                  </div>
+                </div>
+              </section>
+            </section>
+
+            <section class="panel market-panel hidden" id="market-panel">
+              <div class="market-heading">
+                <div><p class="eyebrow">THE MARKET</p><h2>After-hours trading <span class="market-live"><i></i> LIVE</span></h2></div>
+                <span class="market-refresh">Prices update in real time</span>
+              </div>
+              <p class="market-disclaimer">A fictional, fast-moving market. Buy low, sell high—or learn the other way.</p>
+              <div class="stock-list" id="stock-list"></div>
+            </section>
+
+            <section class="panel locked-market hidden" id="locked-market">
+              <div class="lock-icon">⌁</div>
+              <div><p class="eyebrow">COMING AFTER YOUR FIRST REBIRTH</p><h2>Get yourself a computer.</h2><p>The market moves fast. You'll need one to keep up.</p></div>
+              <button class="text-button" data-action="scroll-computer">FIND THE COMPUTER <span>↘</span></button>
+            </section>
+          </div>
+
+          <aside class="side-column">
+            <section class="panel shop-panel">
+              <div class="shop-header">
+                <div class="shop-logo">G<span>✳</span></div>
+                <div><p class="eyebrow">THE HOUSE ALWAYS SELLS</p><h2>GambleHouse</h2></div>
+                <span class="open-label"><i></i> OPEN</span>
+              </div>
+              <p class="shop-intro">A few shiny things to turn your little operation into a very big operation.</p>
+              <div class="shop-list" id="shop-list"></div>
+            </section>
+
+            <section class="panel rebirth-panel">
+              <div class="rebirth-top"><span class="rebirth-icon">✦</span><span class="eyebrow">A FRESH START</span></div>
+              <h2>Rebirth</h2>
+              <p>Cash out your empire and start over with a little more <em>clout</em>. The Computer unlocks after your first rebirth.</p>
+              <div class="rebirth-meter">
+                <div class="meter-label"><span>REBIRTH THRESHOLD</span><b id="rebirth-progress-label">$0 / $1M</b></div>
+                <div class="meter-track"><span id="rebirth-progress"></span></div>
+              </div>
+              <button class="rebirth-button" id="rebirth-button" data-action="rebirth" disabled>NOT QUITE THERE YET <span>✦</span></button>
+              <p class="rebirth-footnote" id="rebirth-footnote">Reach $1,000,000 bankroll to rebirth.</p>
+            </section>
+
+            <section class="panel activity-panel">
+              <div class="activity-heading"><div><p class="eyebrow">ON THE FLOOR</p><h2>Activity</h2></div><span class="activity-live"><i></i> LIVE</span></div>
+              <div class="activity-feed" id="activity-feed" aria-live="polite"></div>
+            </section>
+          </aside>
+        </div>
+        <footer class="footer"><span>HOUSE OF CHANCE <b>✳</b></span><span>JUST A GAME. ALWAYS PLAY FOR FUN.</span><span id="save-status">SAVED LOCALLY</span></footer>
+        </div>
+
+        <section class="game-page warehouse-page hidden" id="warehouse-page">
+          <div class="warehouse-hero">
+            <div>
+              <p class="eyebrow">BACK OF HOUSE <span class="eyebrow-star">✳</span></p>
+              <h1>Your <span>Warehouse.</span></h1>
+              <p class="welcome-copy">Store machines off the floor, then bring them back whenever you need them.</p>
+            </div>
+            <div class="warehouse-totals">
+              <div><strong id="warehouse-total">0</strong><span>STORED MACHINES</span></div>
+              <div><strong id="warehouse-auto-count">0</strong><span>AUTO-RUNNING</span></div>
+            </div>
+          </div>
+          <div class="warehouse-grid">
+            <section class="panel warehouse-floor-card">
+              <div class="warehouse-card-heading">
+                <span class="warehouse-card-icon">▤</span>
+                <div><p class="eyebrow">ON THE FLOOR</p><h2>Lucky Penny Slots</h2></div>
+                <span class="floor-count"><b id="floor-machine-count">1</b> ACTIVE</span>
+              </div>
+              <p>Move a machine into storage. Auto-Spinners bet $5 every 3 seconds for a chance at a payout—even while you’re offline.</p>
+              <button class="warehouse-action" data-action="warehouse-store" id="warehouse-store-button">STORE ONE MACHINE <span>→</span></button>
+              <small id="warehouse-store-hint">Your floor needs at least one machine to spin.</small>
+            </section>
+            <section class="panel warehouse-stats-card">
+              <p class="eyebrow">WAREHOUSE STATUS</p>
+              <div class="warehouse-stat-line"><span>BET PER MACHINE / ROLL</span><strong id="warehouse-income">$5.00 / ROLL</strong></div>
+              <div class="warehouse-stat-line"><span>TOTAL WAREHOUSE SPINS</span><strong id="warehouse-spins">0</strong></div>
+              <div class="warehouse-recent"><span class="recent-label">LATEST ROLL</span><span id="warehouse-last-roll">— &nbsp; — &nbsp; —</span><span class="warehouse-running"><i></i> RUNNING IN BACKGROUND</span></div>
+            </section>
+          </div>
+          <div class="warehouse-bay-heading">
+            <div><p class="eyebrow">YOUR STORED MACHINES</p><h2>Storage bays</h2></div>
+            <span>Restore a machine to put it back on the floor</span>
+          </div>
+          <div class="warehouse-bays" id="warehouse-bays" aria-live="polite"></div>
+          <div class="warehouse-empty hidden" id="warehouse-empty">
+            <span>▤</span><h2>No machines in storage.</h2><p>Store a slot machine from the floor and it’ll be waiting here for you.</p>
+          </div>
+          <footer class="footer"><span>HOUSE OF CHANCE <b>✳</b></span><span>YOUR MACHINES. YOUR EMPIRE.</span><span id="warehouse-save-status">SAVED LOCALLY</span></footer>
+        </section>
+      </main>
+    </div>
+
+    <div class="story-overlay hidden" id="story-overlay" role="dialog" aria-modal="true" aria-labelledby="story-title">
+      <div class="story-card">
+        <div class="story-progress"><span id="story-progress"></span></div>
+        <div class="story-scene" id="story-scene">
+          <div class="scene-art" id="scene-art"></div>
+          <div class="scene-copy">
+            <span class="scene-count" id="scene-count">01 / 03</span>
+            <p class="eyebrow" id="story-kicker"></p>
+            <h2 id="story-title"></h2>
+            <p id="story-text"></p>
+            <div class="story-actions"><button class="story-skip" data-action="skip-story">SKIP STORY</button><button class="story-next" data-action="next-story" id="story-next">NEXT SCENE <span>→</span></button></div>
+          </div>
+          <button class="story-close" data-action="skip-story" aria-label="Close story">×</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+    <script src="game.js"></script>
+  </body>
+</html>
