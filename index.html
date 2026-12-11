@@ -184,7 +184,7 @@
                 <div><p class="eyebrow">ON THE FLOOR</p><h2>Lucky Penny Slots</h2></div>
                 <span class="floor-count"><b id="floor-machine-count">1</b> ACTIVE</span>
               </div>
-              <p>Move a machine into storage. Auto-Spinners bet $5 every 3 seconds for a chance at a payout—even while you’re offline.</p>
+              <p>Store Lucky Penny machines here. Double Down slots cannot be moved into the Warehouse. Stored Auto-Spinners bet $5 every 3 seconds—even while you’re offline.</p>
               <button class="warehouse-action" data-action="warehouse-store" id="warehouse-store-button">STORE ONE MACHINE <span>→</span></button>
               <small id="warehouse-store-hint">Your floor needs at least one machine to spin.</small>
             </section>
@@ -250,10 +250,18 @@
             <label class="admin-field" for="admin-slot-level">Slot level
               <input id="admin-slot-level" type="number" min="1" max="1000000" step="1">
             </label>
-            <label class="admin-field" for="admin-slot-count">Machines on floor
-              <input id="admin-slot-count" type="number" min="0" max="5" step="1">
-            </label>
             <button class="admin-apply" data-action="admin-slots-apply">APPLY SLOT SETTINGS</button>
+          </section>
+          <section class="admin-section">
+            <h3>WAREHOUSE STORAGE</h3>
+            <label class="admin-field" for="admin-warehouse-manual">Manual Lucky Penny machines
+              <input id="admin-warehouse-manual" type="number" min="0" max="50" step="1">
+            </label>
+            <label class="admin-field" for="admin-warehouse-automatic">Auto-Spinner machines
+              <input id="admin-warehouse-automatic" type="number" min="0" max="50" step="1">
+            </label>
+            <p class="admin-note">Only Lucky Penny machines can be stored. Double Down stays on the floor.</p>
+            <button class="admin-apply" data-action="admin-warehouse-apply">APPLY WAREHOUSE INVENTORY</button>
           </section>
           <section class="admin-section admin-unlocks">
             <h3>UNLOCKS &amp; AUTOMATION</h3>

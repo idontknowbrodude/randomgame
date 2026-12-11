@@ -5,6 +5,7 @@
   const ADMIN_CODE = "112212";
   const SPIN_COST = 5;
   const PENNY_SLOT_LIMIT = 5;
+  const ADMIN_WAREHOUSE_LIMIT = 50;
   const DOUBLE_DOWN_BET = 10;
   const BLACKJACK_BET = 20;
   const POKER_BET = 35;
@@ -1229,11 +1230,8 @@
   function syncAdminPanel() {
     document.getElementById("admin-cash-input").value = state.cash;
     document.getElementById("admin-slot-level").value = state.slots.level;
-    document.getElementById("admin-slot-count").value = state.slots.count;
-    document.getElementById("admin-slot-count").max = Math.max(
-      0,
-      PENNY_SLOT_LIMIT - state.warehouse.manual - state.warehouse.automatic,
-    );
+    document.getElementById("admin-warehouse-manual").value = state.warehouse.manual;
+    document.getElementById("admin-warehouse-automatic").value = state.warehouse.automatic;
     document.getElementById("admin-auto-spinner").checked = state.slots.idle;
     document.getElementById("admin-double-down").checked = state.doubleDown.owned;
     document.getElementById("admin-computer").checked = state.computer;
@@ -1290,14 +1288,23 @@
     }
     const level = readAdminNumber("admin-slot-level", "Slot level", 1, 1_000_000, true);
     if (level === null) return;
-    const maximumCount = Math.max(0, PENNY_SLOT_LIMIT - state.warehouse.manual - state.warehouse.automatic);
-    const count = readAdminNumber("admin-slot-count", "Machines on floor", 0, maximumCount, true);
-    if (count === null) return;
     state.slots.level = level;
-    state.slots.count = count;
-    state.slots.reels = Array.from({ length: count }, (_, index) =>
-      state.slots.reels[index] || [...state.slots.lastSymbols]);
     saveAdminEdit("Slot settings updated.");
+  }
+
+  function applyAdminWarehouse() {
+    const manual = readAdminNumber("admin-warehouse-manual", "Manual Warehouse machines", 0, ADMIN_WAREHOUSE_LIMIT, true);
+    if (manual === null) return;
+    const automatic = readAdminNumber("admin-warehouse-automatic", "Auto-Spinner Warehouse machines", 0, ADMIN_WAREHOUSE_LIMIT, true);
+    if (automatic === null) return;
+    if (manual + automatic > ADMIN_WAREHOUSE_LIMIT) {
+      notify(`Warehouse inventory cannot exceed ${ADMIN_WAREHOUSE_LIMIT} machines.`);
+      return;
+    }
+    state.warehouse.manual = manual;
+    state.warehouse.automatic = automatic;
+    if (automatic === 0) state.warehouse.spinProgress = 0;
+    saveAdminEdit("Warehouse inventory updated.");
   }
 
   function applyAdminUnlocks() {
@@ -1395,6 +1402,7 @@
     else if (action === "admin-cash-add") applyAdminCash("add");
     else if (action === "admin-cash-remove") applyAdminCash("remove");
     else if (action === "admin-slots-apply") applyAdminSlots();
+    else if (action === "admin-warehouse-apply") applyAdminWarehouse();
     else if (action === "admin-unlocks-apply") applyAdminUnlocks();
     else if (action === "admin-rebirths-apply") applyAdminRebirths();
     else if (action === "admin-stats-apply") applyAdminStats();
