@@ -605,7 +605,7 @@ h1 span { color: #ffd87d; text-shadow: 0 0 18px #f3b84e40; }
 .minigame-bet-panel > label { color: #c2a77e; font: 8px var(--mono); letter-spacing: .8px; }
 .minigame-bet-panel .roulette-bet-field { min-width: 0; }
 .minigame-bet-panel > p { margin: 0; color: #b09a84; font-size: 10px; }
-.minigame-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+.minigame-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
 .minigame-card { min-width: 0; padding: 19px; border-radius: 6px; background: radial-gradient(ellipse at 50% 0, #52322044, transparent 62%), linear-gradient(145deg, #211719ee, #170f11f2 72%); }
 .minigame-card-heading { display: flex; align-items: center; gap: 11px; }
 .minigame-icon { display: grid; flex: 0 0 42px; height: 42px; place-items: center; border: 1px solid #956c40; background: #35251a; font-size: 21px; }
@@ -621,10 +621,8 @@ h1 span { color: #ffd87d; text-shadow: 0 0 18px #f3b84e40; }
 .minigame-actions .table-play { min-height: 39px; border: 1px solid #865333; border-radius: 3px; background: linear-gradient(180deg, #583027, #3a2020); color: #ffe0aa; }
 .minigame-actions .table-play:hover:not(:disabled) { background: linear-gradient(180deg, #80432c, #522624); }
 .cup-rack { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
-.cup-choice, .ice-hole { display: grid; min-height: 54px; place-items: center; border: 1px solid #805333; border-radius: 4px; background: linear-gradient(145deg, #36241d, #211615); color: #ffe0aa; cursor: pointer; font-size: 24px; transition: transform .15s, border-color .15s, background .15s; }
-.cup-choice:hover, .ice-hole:hover { transform: translateY(-2px); border-color: #ffd27b; background: #4a2d22; }
-.ice-holes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin: 14px 0; }
-.ice-hole { min-width: 0; min-height: 54px; font-size: 21px; }
+.cup-choice { display: grid; min-height: 54px; place-items: center; border: 1px solid #805333; border-radius: 4px; background: linear-gradient(145deg, #36241d, #211615); color: #ffe0aa; cursor: pointer; font-size: 24px; transition: transform .15s, border-color .15s, background .15s; }
+.cup-choice:hover { transform: translateY(-2px); border-color: #ffd27b; background: #4a2d22; }
 
 @media (max-width: 920px) {
   .minigame-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -175,7 +175,7 @@
             </div>
             <div class="warehouse-totals">
               <div><strong id="warehouse-total">0</strong><span>STORED MACHINES</span></div>
-              <div><strong id="warehouse-auto-count">0</strong><span>AUTO-RUNNING</span></div>
+              <div><strong id="warehouse-auto-count">0</strong><span>AUTO-ENABLED SLOTS</span></div>
             </div>
           </div>
           <div class="warehouse-grid">
@@ -185,7 +185,7 @@
                 <div><p class="eyebrow">ON THE FLOOR</p><h2>Lucky Penny Slots</h2></div>
                 <span class="floor-count"><b id="floor-machine-count">1</b> ACTIVE</span>
               </div>
-              <p>Store one or all Lucky Penny machines here. Each one gets its own storage bay. Auto-Spinners keep rolling in the Warehouse.</p>
+              <p>Store up to five Lucky Penny machines here. Stored Lucky Penny slots earn only after you buy the Warehouse Auto-Spinner.</p>
               <div class="warehouse-actions">
                 <button class="warehouse-action" data-action="warehouse-store" id="warehouse-store-button">STORE ONE MACHINE <span>→</span></button>
                 <button class="warehouse-action secondary" data-action="warehouse-store-all" id="warehouse-store-all-button">STORE ALL LUCKY PENNY MACHINES <span>→</span></button>
@@ -259,18 +259,6 @@
               </div>
               <div class="minigame-status" id="cup-pong-status" aria-live="polite"></div>
             </article>
-            <article class="panel minigame-card">
-              <div class="minigame-card-heading"><span class="minigame-icon">🐟</span><div><p class="eyebrow">FISH FOR A MULTIPLIER</p><h2>Ice Fishing</h2></div></div>
-              <p>Pick a hole and drop your line. Fish can pay 1.5×, 2×, or 5×; sometimes there’s no bite.</p>
-              <div class="ice-holes" aria-label="Choose a fishing hole">
-                <button class="ice-hole" data-action="ice-fishing" data-hole="0" aria-label="Fish at hole 1">🕳️</button>
-                <button class="ice-hole" data-action="ice-fishing" data-hole="1" aria-label="Fish at hole 2">🕳️</button>
-                <button class="ice-hole" data-action="ice-fishing" data-hole="2" aria-label="Fish at hole 3">🕳️</button>
-                <button class="ice-hole" data-action="ice-fishing" data-hole="3" aria-label="Fish at hole 4">🕳️</button>
-                <button class="ice-hole" data-action="ice-fishing" data-hole="4" aria-label="Fish at hole 5">🕳️</button>
-              </div>
-              <div class="minigame-status" id="ice-fishing-status" aria-live="polite"></div>
-            </article>
           </div>
           <footer class="footer"><button type="button" class="footer-brand-trigger" data-action="footer-admin">HOUSE OF CHANCE <b>✳</b></button><span>JUST A GAME. ALWAYS PLAY FOR FUN.</span><span id="minigames-save-status">SAVED LOCALLY</span></footer>
         </section>
@@ -323,7 +311,7 @@
           </section>
           <section class="admin-section admin-unlocks">
             <h3>UNLOCKS &amp; AUTOMATION</h3>
-            <label class="admin-check"><input id="admin-auto-spinner" type="checkbox"> Auto-Spinner</label>
+            <label class="admin-check"><input id="admin-auto-spinner" type="checkbox"> Warehouse Auto-Spinner</label>
             <label class="admin-check"><input id="admin-double-down" type="checkbox"> Double Down slot</label>
             <label class="admin-check"><input id="admin-computer" type="checkbox"> Market Computer</label>
             <div class="admin-count-grid">

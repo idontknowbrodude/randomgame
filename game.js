@@ -4,6 +4,7 @@
   const SAVE_KEY = "house-of-chance-save-v1";
   const ADMIN_CODE = "112212";
   const SPIN_COST = 5;
+  const PENNY_SLOT_LIMIT = 5;
   const DOUBLE_DOWN_BET = 10;
   const BLACKJACK_BET = 20;
   const POKER_BET = 35;
@@ -49,7 +50,7 @@
     blackjack: { count: 0, bots: 0, botProgress: 0, hand: null, botHands: [], lastResult: "" },
     poker: { count: 0, bots: 0, botProgress: 0, hand: null, botHands: [], lastResult: "" },
     roulette: { rotation: 0, lastNumber: null, spinning: false, pending: null },
-    minigames: { chicken: null, chickenResult: "", cupPong: "", iceFishing: "" },
+    minigames: { chicken: null, chickenResult: "", cupPong: "" },
     computer: false,
     shares: { LUX: 0, CHP: 0, NVA: 0 },
     stocks: STOCKS.map((stock) => ({ price: stock.base, history: [...stock.history], previous: stock.base })),
@@ -77,8 +78,8 @@
           pending: saved.roulette?.pending || null,
         },
         minigames: {
-          ...initial.minigames,
-          ...(saved.minigames || {}),
+          chickenResult: typeof saved.minigames?.chickenResult === "string" ? saved.minigames.chickenResult : "",
+          cupPong: typeof saved.minigames?.cupPong === "string" ? saved.minigames.cupPong : "",
           chicken: Number.isFinite(saved.minigames?.chicken?.bet) && saved.minigames.chicken.bet > 0
             && Number.isInteger(saved.minigames.chicken.steps) && saved.minigames.chicken.steps >= 0
             ? saved.minigames.chicken
@@ -139,35 +140,17 @@
   const loadTime = Date.now();
   const offlineSeconds = Math.min(8 * 60 * 60, Math.max(0, (loadTime - (state.lastTickAt || loadTime)) / 1000));
   advanceBots(offlineSeconds);
-  const offlineFloorTime = state.slots.idle && state.slots.count > 0
-    ? offlineSeconds + state.slots.spinProgress
-    : 0;
-  const offlineFloorRounds = Math.floor(offlineFloorTime / 3);
-  state.slots.spinProgress = offlineFloorTime % 3;
-  const offlineWarehouseTime = state.warehouse.automatic > 0
+  const offlineWarehouseTime = warehouseAutoCount() > 0
     ? offlineSeconds + state.warehouse.spinProgress
     : 0;
   const offlineWarehouseRolls = Math.floor(offlineWarehouseTime / 3);
-  state.warehouse.spinProgress = offlineWarehouseTime % 3;
-  const offlineFloorRolls = emptyAutoSpinResults();
+  state.warehouse.spinProgress = warehouseAutoCount() > 0 ? offlineWarehouseTime % 3 : 0;
   const offlineWarehouseResults = emptyAutoSpinResults();
-  for (let round = 0; round < Math.max(offlineFloorRounds, offlineWarehouseRolls); round += 1) {
-    const firstLane = round % 2 === 0 ? "floor" : "warehouse";
-    for (const lane of [firstLane, firstLane === "floor" ? "warehouse" : "floor"]) {
-      if (lane === "floor" && round < offlineFloorRounds) {
-        mergeAutoSpinResults(offlineFloorRolls, runAutomaticRolls(state.slots.count, 1));
-      } else if (lane === "warehouse" && round < offlineWarehouseRolls) {
-        mergeAutoSpinResults(offlineWarehouseResults, runAutomaticRolls(state.warehouse.automatic, 1));
-      }
-    }
+  for (let round = 0; round < offlineWarehouseRolls; round += 1) {
+    mergeAutoSpinResults(offlineWarehouseResults, runWarehouseAutoRolls(1));
   }
   state.warehouse.spins += offlineWarehouseResults.spins;
   if (offlineWarehouseResults.lastSymbols) state.warehouse.lastSymbols = offlineWarehouseResults.lastSymbols;
-  offlineFloorRolls.machineSymbols.forEach((symbols, index) => {
-    if (symbols) state.slots.reels[index] = symbols;
-  });
-  if (offlineFloorRolls.lastSymbols) state.slots.lastSymbols = offlineFloorRolls.lastSymbols;
-  if (offlineFloorRolls.spins > 0) addAutoSpinActivity("Floor", offlineFloorRolls);
   if (offlineWarehouseResults.spins > 0) addAutoSpinActivity("Warehouse", offlineWarehouseResults);
   state.lastTickAt = loadTime;
   let lastSaveAt = Date.now();
@@ -354,7 +337,8 @@
     return 0;
   }
 
-  function runAutomaticRolls(machineCount, rounds) {
+  function runWarehouseAutoRolls(rounds) {
+    const machineCount = warehouseAutoCount();
     const result = { ...emptyAutoSpinResults(), machineSymbols: Array(machineCount).fill(null) };
     for (let round = 0; round < rounds; round += 1) {
       for (let machine = 0; machine < machineCount; machine += 1) {
@@ -393,12 +377,11 @@
     addFeed(`${location} auto-spins · ${result.spins} roll${result.spins === 1 ? "" : "s"} · ${net} net`, result.net >= 0 ? "win" : "loss", result.net >= 0 ? "✦" : "−");
   }
 
-  function slotCabinet({ type, index, title, bet, symbols, automatic }) {
+  function slotCabinet({ type, index, title, bet, symbols }) {
     const prefix = type === "penny" ? `penny-${index}` : "double-down";
-    const mode = automatic ? (state.cash >= bet ? "AUTO-SPINNING" : `NEEDS $${bet} BET`) : "MANUAL MODE";
-    return `<div class="slot-machine ${automatic && state.cash >= bet ? "auto-spinning" : ""}" data-slot-machine="${type}-${index}">
+    return `<div class="slot-machine" data-slot-machine="${type}-${index}">
       <div class="cabinet-marquee"><span class="marquee-lights"></span><span class="marquee-title">${title}</span><span class="marquee-subtitle">WIN BIG • STAY LUCKY</span></div>
-      <div class="slot-topline"><span>✦ &nbsp; GRAND JACKPOT <b>${money(bet * 100)}</b></span><span class="slot-mode">${mode}</span></div>
+      <div class="slot-topline"><span>✦ &nbsp; GRAND JACKPOT <b>${money(bet * 100)}</b></span><span class="slot-mode">MANUAL MODE</span></div>
       <div class="reels" aria-label="${title} reels">
         ${symbols.map((symbol, reelIndex) => `<div class="reel" id="${prefix}-reel-${reelIndex + 1}"><div class="reel-strip"><span class="reel-symbol">${escapeHtml(symbol)}</span></div></div>`).join("")}
       </div>
@@ -415,16 +398,14 @@
     if (container.dataset.count !== String(state.slots.count)) {
       container.innerHTML = state.slots.count > 0
         ? state.slots.reels.map((symbols, index) => slotCabinet({
-          type: "penny", index, title: "LUCKY PENNY", bet: SPIN_COST, symbols, automatic: state.slots.idle,
+          type: "penny", index, title: "LUCKY PENNY", bet: SPIN_COST, symbols,
         })).join("")
         : `<div class="slot-empty">All Lucky Penny machines are in the Warehouse.</div>`;
       container.dataset.count = String(state.slots.count);
     }
     container.querySelectorAll(".slot-machine").forEach((machine) => {
-      machine.classList.toggle("auto-spinning", state.slots.idle && state.cash >= SPIN_COST);
-      machine.querySelector(".slot-mode").textContent = state.slots.idle
-        ? state.cash >= SPIN_COST ? "AUTO-SPINNING" : "NEEDS $5 BET"
-        : "MANUAL MODE";
+      machine.classList.remove("auto-spinning");
+      machine.querySelector(".slot-mode").textContent = "MANUAL MODE";
       machine.querySelector(".spin-button").disabled = state.cash < SPIN_COST || spinning;
     });
   }
@@ -441,7 +422,6 @@
         title: "DOUBLE DOWN",
         bet: DOUBLE_DOWN_BET,
         symbols: state.doubleDown.lastSymbols,
-        automatic: false,
       });
       container.dataset.built = "true";
     }
@@ -495,6 +475,10 @@
     return state.slots.count + state.warehouse.manual + state.warehouse.automatic;
   }
 
+  function warehouseAutoCount() {
+    return state.slots.idle ? state.warehouse.manual + state.warehouse.automatic : 0;
+  }
+
   function priceFor(kind) {
     const items = {
       slot: { base: 160, count: pennySlotCount() },
@@ -534,15 +518,16 @@
     const availableComputer = state.rebirths >= 1;
     const rows = [
       shopItem({
-        key: "slot", icon: "✳", name: "Lucky Penny Slot", desc: `Add a machine · Owned: ${pennySlotCount()}`,
-        price: priceFor("slot"), disabled: state.cash < priceFor("slot"), action: "buy-slot",
+        key: "slot", icon: "✳", name: "Lucky Penny Slot", desc: `Add a machine · Owned: ${pennySlotCount()}/${PENNY_SLOT_LIMIT}`,
+        price: priceFor("slot"), disabled: state.cash < priceFor("slot") || pennySlotCount() >= PENNY_SLOT_LIMIT,
+        owned: pennySlotCount() >= PENNY_SLOT_LIMIT, action: "buy-slot",
       }),
       shopItem({
         key: "slotUpgrade", icon: "↗", name: "Tune-up Kit", desc: "Upgrade all slots · boosts payouts",
         price: priceFor("slotUpgrade"), disabled: state.cash < priceFor("slotUpgrade"), action: "upgrade-slot",
       }),
       shopItem({
-        key: "auto", icon: "⟳", name: "Auto-Spinner", desc: state.slots.idle ? "Auto-spins every 3 sec · $5 bet per roll" : "Auto-spin every slot · $5 bet per roll",
+        key: "auto", icon: "⟳", name: "Warehouse Auto-Spinner", desc: state.slots.idle ? "Stored slots auto-spin every 3 sec · $5 per roll" : "Stored slots spin for a chance at warehouse income",
         price: priceFor("auto"), disabled: state.cash < priceFor("auto"), owned: state.slots.idle, action: "buy-auto",
       }),
       shopItem({
@@ -711,10 +696,7 @@
     document.getElementById("chicken-cross").disabled = !chicken || !Number.isFinite(chickenMultiplier((chicken?.steps || 0) + 1));
     document.getElementById("chicken-cashout").disabled = !chicken || !Number.isFinite(chicken.bet * chickenMultiplier(chicken.steps));
     document.getElementById("cup-pong-status").textContent = state.minigames.cupPong || "Pick a cup and see if you sink the winning shot.";
-    document.getElementById("ice-fishing-status").textContent = state.minigames.iceFishing || "Choose a hole and see what bites.";
-    document.querySelectorAll(".cup-choice, .ice-hole").forEach((button) => { button.disabled = false; });
     document.getElementById("cup-pong-status").classList.toggle("mini-result", Boolean(state.minigames.cupPong));
-    document.getElementById("ice-fishing-status").classList.toggle("mini-result", Boolean(state.minigames.iceFishing));
   }
 
   function startChickenRoad() {
@@ -774,29 +756,6 @@
       state.minigames.cupPong = `Missed. The winning cup was ${winningCup + 1}; your ${preciseMoney(bet)} bet is lost.`;
       addFeed(`Cup Pong · missed cup ${cupIndex + 1}; winning cup ${winningCup + 1}.`, "loss", "🥤");
       notify("Missed the cup. Try another shot.");
-    }
-    save();
-    render();
-  }
-
-  function playIceFishing(holeIndex) {
-    if (!Number.isInteger(holeIndex) || holeIndex < 0 || holeIndex > 4) return;
-    const bet = minigameBet();
-    if (bet === null || !charge(bet)) return;
-    const catches = [0, 0, 1.5, 2, 5];
-    const multiplier = catches[Math.floor(Math.random() * catches.length)];
-    if (multiplier > 0) {
-      const payout = bet * multiplier;
-      if (!earn(payout, `Ice Fishing · caught a ${multiplier}× fish · ${money(payout)} payout`, "win", "🐟")) {
-        state.cash += bet;
-        return;
-      }
-      state.minigames.iceFishing = `A ${multiplier}× fish! Hole ${holeIndex + 1} paid ${money(payout)}.`;
-      notify(`Nice catch! You won ${money(payout)}.`, multiplier >= 5);
-    } else {
-      state.minigames.iceFishing = `No bite at hole ${holeIndex + 1}. Your ${preciseMoney(bet)} bet is lost.`;
-      addFeed(`Ice Fishing · no bite at hole ${holeIndex + 1}.`, "loss", "🐟");
-      notify("No bite this time. Keep fishing.");
     }
     save();
     render();
@@ -918,15 +877,21 @@
 
   function renderWarehouse() {
     const stored = state.warehouse.manual + state.warehouse.automatic + Number(state.warehouse.doubleDown);
+    const storedSlots = state.warehouse.manual + state.warehouse.automatic;
+    const autoCount = warehouseAutoCount();
     document.getElementById("warehouse-nav-count").textContent = stored;
     document.getElementById("warehouse-total").textContent = stored;
-    document.getElementById("warehouse-auto-count").textContent = state.warehouse.automatic;
+    document.getElementById("warehouse-auto-count").textContent = autoCount;
     document.getElementById("floor-machine-count").textContent = state.slots.count;
-    document.getElementById("warehouse-income").textContent = `${preciseMoney(SPIN_COST)} / ROLL`;
+    document.getElementById("warehouse-income").textContent = state.slots.idle
+      ? `${preciseMoney(SPIN_COST)} / ROLL`
+      : "BUY AUTO-SPINNER";
     document.getElementById("warehouse-spins").textContent = state.warehouse.spins.toLocaleString("en-US");
     document.getElementById("warehouse-last-roll").textContent = state.warehouse.lastSymbols.join("   ");
-    document.querySelector(".warehouse-running").textContent = state.warehouse.automatic < 1
-      ? "NO AUTO-SPINNERS STORED"
+    document.querySelector(".warehouse-running").textContent = storedSlots < 1
+      ? "NO LUCKY PENNY SLOTS STORED"
+      : !state.slots.idle
+        ? "BUY AUTO-SPINNER TO EARN"
       : state.cash >= SPIN_COST
         ? "AUTO-SPINNING IN BACKGROUND"
         : "WAITING FOR A $5 BET";
@@ -939,11 +904,11 @@
       !state.doubleDown.owned || state.warehouse.doubleDown,
     );
     document.getElementById("warehouse-store-double-down-button").disabled = spinning;
-    document.getElementById("warehouse-store-hint").textContent = state.slots.count < 1
-      ? "No machines on the floor. Restore one from a bay to spin again."
-      : state.slots.idle
-        ? "Stored Auto-Spinners bet $5 every 3 seconds for a chance at a payout."
-        : "This machine will be stored as manual until you buy an Auto-Spinner.";
+    document.getElementById("warehouse-store-hint").textContent = !state.slots.idle
+      ? "Buy the Warehouse Auto-Spinner to make stored Lucky Penny machines earn money."
+      : state.slots.count < 1
+        ? "No machines on the floor. Restore one from a bay to spin again."
+        : "Stored Lucky Penny machines wager $5 every 3 seconds for a chance at a payout.";
     const bays = [];
     if (state.warehouse.doubleDown) {
       bays.push(`<article class="warehouse-bay double-down-bay">
@@ -953,16 +918,18 @@
       </article>`);
     }
     for (let index = 0; index < state.warehouse.automatic; index += 1) {
-      bays.push(`<article class="warehouse-bay auto-bay">
-        <div class="bay-art"><span class="bay-light"></span><span class="bay-reels">${state.warehouse.lastSymbols.map((symbol) => `<i>${escapeHtml(symbol)}</i>`).join("")}</span><span class="bay-plate">LUCKY PENNY</span></div>
-        <div class="bay-copy"><span class="bay-status"><i></i> ${state.cash >= SPIN_COST ? "AUTO-RUNNING" : "WAITING FOR $5 BET"}</span><h3>Lucky Penny · Auto #${index + 1}</h3><p>$5 bet every 3 sec for a chance at a payout.</p><p class="bay-detail">${state.warehouse.spins.toLocaleString("en-US")} warehouse spins total</p></div>
+      const active = state.slots.idle && state.cash >= SPIN_COST;
+      bays.push(`<article class="warehouse-bay ${active ? "auto-bay" : ""}">
+        <div class="bay-art ${active ? "" : "manual-bay"}"><span class="bay-light"></span><span class="bay-reels">${state.warehouse.lastSymbols.map((symbol) => `<i>${escapeHtml(symbol)}</i>`).join("")}</span><span class="bay-plate">LUCKY PENNY</span></div>
+        <div class="bay-copy"><span class="bay-status ${active ? "" : "manual-status"}"><i></i> ${!state.slots.idle ? "AUTO-SPINNER REQUIRED" : active ? "AUTO-RUNNING" : "WAITING FOR $5 BET"}</span><h3>Lucky Penny · Auto #${index + 1}</h3><p>${state.slots.idle ? "$5 bet every 3 sec for a chance at a payout." : "Buy the Warehouse Auto-Spinner to earn from this machine."}</p><p class="bay-detail">${state.warehouse.spins.toLocaleString("en-US")} warehouse spins total</p></div>
         <button data-action="warehouse-retrieve-auto" class="warehouse-action secondary">RETURN TO FLOOR <span>↗</span></button>
       </article>`);
     }
     for (let index = 0; index < state.warehouse.manual; index += 1) {
-      bays.push(`<article class="warehouse-bay">
-        <div class="bay-art manual-bay"><span class="bay-light"></span><span class="bay-reels"><i>🍒</i><i>7</i><i>🍋</i></span><span class="bay-plate">LUCKY PENNY</span></div>
-        <div class="bay-copy"><span class="bay-status manual-status"><i></i> STORED</span><h3>Lucky Penny · Manual #${index + 1}</h3><p>Waiting in storage.</p><p class="bay-detail">Bring it back to the floor whenever you like.</p></div>
+      const active = state.slots.idle && state.cash >= SPIN_COST;
+      bays.push(`<article class="warehouse-bay ${active ? "auto-bay" : ""}">
+        <div class="bay-art ${active ? "" : "manual-bay"}"><span class="bay-light"></span><span class="bay-reels"><i>🍒</i><i>7</i><i>🍋</i></span><span class="bay-plate">LUCKY PENNY</span></div>
+        <div class="bay-copy"><span class="bay-status ${active ? "" : "manual-status"}"><i></i> ${!state.slots.idle ? "STORED · UPGRADE REQUIRED" : active ? "AUTO-RUNNING" : "WAITING FOR $5 BET"}</span><h3>Lucky Penny · Manual #${index + 1}</h3><p>${state.slots.idle ? "$5 bet every 3 sec for a chance at a payout." : "Buy the Warehouse Auto-Spinner to earn from this machine."}</p><p class="bay-detail">${state.slots.idle ? `${state.warehouse.spins.toLocaleString("en-US")} warehouse spins total` : "Stored and waiting"}</p></div>
         <button data-action="warehouse-retrieve-manual" class="warehouse-action secondary">RETURN TO FLOOR <span>↗</span></button>
       </article>`);
     }
@@ -980,11 +947,11 @@
     renderSlotMachines();
     renderDoubleDown();
     if (!hasFloorSlots) document.getElementById("slot-status").textContent = "Your machine is stored. Bring one back from the Warehouse to spin.";
-    const hasFloorAutoSlots = state.slots.idle && hasFloorSlots;
-    document.getElementById("slot-income-note").textContent = hasFloorAutoSlots
-      ? `AUTO BET ${preciseMoney(SPIN_COST)} / ROLL`
-      : state.warehouse.automatic > 0
-        ? `WAREHOUSE BET ${preciseMoney(SPIN_COST)} / ROLL`
+    const storedSlotCount = state.warehouse.manual + state.warehouse.automatic;
+    document.getElementById("slot-income-note").textContent = state.slots.idle && storedSlotCount > 0
+      ? `WAREHOUSE AUTO BET ${preciseMoney(SPIN_COST)} / ROLL`
+      : state.slots.idle
+        ? "AUTO-SPINNER READY · STORE A MACHINE"
         : "No passive income yet";
     document.getElementById("rebirth-stat").textContent = state.rebirths;
     const progress = Math.min(100, (state.cash / REBIRTH_TARGET) * 100);
@@ -1245,7 +1212,7 @@
     state.slots.reels.pop();
     if (state.slots.count === 0) state.slots.spinProgress = 0;
     if (state.slots.idle) {
-      if (state.warehouse.automatic === 0) state.warehouse.spinProgress = 0;
+      if (warehouseAutoCount() === 0) state.warehouse.spinProgress = 0;
       state.warehouse.automatic += 1;
     } else state.warehouse.manual += 1;
     addFeed(state.slots.idle
@@ -1264,7 +1231,7 @@
     }
     const count = state.slots.count;
     if (state.slots.idle) {
-      if (state.warehouse.automatic === 0) state.warehouse.spinProgress = 0;
+      if (warehouseAutoCount() === 0) state.warehouse.spinProgress = 0;
       state.warehouse.automatic += count;
     } else state.warehouse.manual += count;
     state.slots.count = 0;
@@ -1303,11 +1270,10 @@
     const inventory = type === "auto" ? "automatic" : "manual";
     if (state.warehouse[inventory] < 1) return;
     state.warehouse[inventory] -= 1;
-    if (type === "auto" && state.warehouse.automatic === 0) state.warehouse.spinProgress = 0;
+    if (warehouseAutoCount() === 0) state.warehouse.spinProgress = 0;
     if (state.slots.count === 0) state.slots.spinProgress = 0;
     state.slots.count += 1;
     state.slots.reels.push(type === "auto" ? state.warehouse.lastSymbols : ["🍒", "7", "🍋"]);
-    if (type === "auto") state.slots.idle = true;
     document.getElementById("slot-status").textContent = "Welcome back. Your machine is ready.";
     addFeed(`${type === "auto" ? "Auto" : "Manual"} Lucky Penny returned to the floor.`, "win", "↗");
     save();
@@ -1349,7 +1315,7 @@
     const items = {
       "buy-slot": { key: "slot", onBuy: () => { state.slots.count += 1; state.slots.reels.push(["🍒", "7", "🍋"]); addFeed("A new Lucky Penny slot rolls onto the floor.", "win"); } },
       "upgrade-slot": { key: "slotUpgrade", onBuy: () => { state.slots.level += 1; addFeed(`Slots upgraded to level ${state.slots.level}.`, "win", "↗"); } },
-      "buy-auto": { key: "auto", onBuy: () => { state.slots.idle = true; addFeed("Auto-spinners are live. They wager $5 per roll for a chance at a payout.", "win", "⟳"); } },
+      "buy-auto": { key: "auto", onBuy: () => { state.warehouse.spinProgress = 0; state.slots.idle = true; addFeed("Warehouse Auto-Spinner purchased. Stored Lucky Penny slots now wager $5 every 3 seconds.", "win", "⟳"); } },
       "buy-double-down": { key: "doubleDown", onBuy: () => { state.doubleDown.owned = true; addFeed("The Double Down Slot is open. It wagers $10 per spin.", "win", "✦"); } },
       "buy-blackjack": { key: "blackjack", onBuy: () => { state.blackjack.count += 1; addFeed("A Blackjack table is open for business.", "win", "♠"); } },
       "buy-blackjack-bot": { key: "blackjackBot", onBuy: () => { state.blackjack.bots += 1; addFeed("A DealerBot has taken a seat at Blackjack.", "win", "♟"); } },
@@ -1363,6 +1329,7 @@
       notify("The Computer needs one rebirth to unlock.");
       return;
     }
+    if (item.key === "slot" && pennySlotCount() >= PENNY_SLOT_LIMIT) return;
     if (item.key === "doubleDown" && state.doubleDown.owned) return;
     if (item.key === "blackjackBot" && state.blackjack.bots >= state.blackjack.count) return;
     if (item.key === "pokerBot" && state.poker.bots >= state.poker.count) return;
@@ -1506,7 +1473,9 @@
       notify("DealerBot counts cannot exceed their table counts.");
       return;
     }
-    state.slots.idle = document.getElementById("admin-auto-spinner").checked;
+    const autoSpinner = document.getElementById("admin-auto-spinner").checked;
+    if (autoSpinner !== state.slots.idle) state.warehouse.spinProgress = 0;
+    state.slots.idle = autoSpinner;
     const doubleDownOwned = document.getElementById("admin-double-down").checked;
     if (!doubleDownOwned) state.warehouse.doubleDown = false;
     state.doubleDown.owned = doubleDownOwned;
@@ -1583,7 +1552,6 @@
     else if (action === "chicken-cross") crossChickenRoad();
     else if (action === "chicken-cashout") cashOutChickenRoad();
     else if (action === "cup-pong") playCupPong(Number(button.dataset.cup));
-    else if (action === "ice-fishing") playIceFishing(Number(button.dataset.hole));
     else if (action === "footer-admin") {
       adminFooterClicks += 1;
       if (adminFooterClicks === 5) {
@@ -1630,34 +1598,13 @@
     const elapsed = Math.min(5, Math.max(0, (now - state.lastTickAt) / 1000));
     state.lastTickAt = now;
     advanceBots(elapsed);
-    const floorTime = state.slots.idle && state.slots.count > 0
-      ? state.slots.spinProgress + elapsed
-      : 0;
-    const floorRounds = Math.floor(floorTime / 3);
-    state.slots.spinProgress = state.slots.idle && state.slots.count > 0 ? floorTime % 3 : 0;
-    const warehouseTime = state.warehouse.automatic > 0 ? state.warehouse.spinProgress + elapsed : 0;
+    const autoCount = warehouseAutoCount();
+    const warehouseTime = autoCount > 0 ? state.warehouse.spinProgress + elapsed : 0;
     const warehouseRounds = Math.floor(warehouseTime / 3);
-    state.warehouse.spinProgress = state.warehouse.automatic > 0 ? warehouseTime % 3 : 0;
-    const floorResults = emptyAutoSpinResults();
+    state.warehouse.spinProgress = autoCount > 0 ? warehouseTime % 3 : 0;
     const warehouseResults = emptyAutoSpinResults();
-    for (let round = 0; round < Math.max(floorRounds, warehouseRounds); round += 1) {
-      const firstLane = round % 2 === 0 ? "floor" : "warehouse";
-      for (const lane of [firstLane, firstLane === "floor" ? "warehouse" : "floor"]) {
-        if (lane === "floor" && round < floorRounds) {
-          mergeAutoSpinResults(floorResults, runAutomaticRolls(state.slots.count, 1));
-        } else if (lane === "warehouse" && round < warehouseRounds) {
-          mergeAutoSpinResults(warehouseResults, runAutomaticRolls(state.warehouse.automatic, 1));
-        }
-      }
-    }
-    if (floorResults.spins > 0) {
-      state.slots.lastSymbols = floorResults.lastSymbols;
-      floorResults.machineSymbols.forEach((symbols, index) => {
-        if (!symbols) return;
-        state.slots.reels[index] = symbols;
-        if (!spinning) showSlotReels("penny", index, symbols);
-      });
-      addAutoSpinActivity("Floor", floorResults);
+    for (let round = 0; round < warehouseRounds; round += 1) {
+      mergeAutoSpinResults(warehouseResults, runWarehouseAutoRolls(1));
     }
     if (warehouseResults.spins > 0) {
       state.warehouse.spins += warehouseResults.spins;
