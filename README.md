@@ -2,6 +2,8 @@
 
 A browser-based casino simulator. Play slots, blackjack, five-card draw poker, roulette, and the Chicken Road and Cup Pong minigames; build your floor through the GambleHouse, automate tables, then rebirth to unlock the Market Computer.
 
+Enter **3D CASINO** for a first-person walk through the casino. Use **WASD** to move, click the scene to look around with the mouse, and press **E** at a lit station to open its existing game page. The floor, GambleHouse, card tables, roulette, Market Computer, Warehouse, and Minigames are all accessible from their stations. On touch screens, use the on-screen movement controls; use **EXIT 3D** to return to the standard interface.
+
 The floor supports up to five Lucky Penny slots and a separate $10 Double Down slot. The Warehouse page lets you store and restore Lucky Penny machines without resetting their shop price. Purchase the Warehouse Auto-Spinner upgrade to make stored Lucky Penny machines roll every 3 seconds, wagering $5 per machine; machines on the floor never auto-spin. DealerBots play blackjack and poker hands every 6 seconds. Slots and bots can win or lose, including offline for up to 8 hours.
 
 Blackjack uses hit/stand decisions, poker is five-card draw, and the roulette wheel animates each spin. Roulette and minigame bets can be any amount up to your bankroll, with no configured bankroll or wager ceiling. The five-slot limit counts machines both on the floor and in storage.

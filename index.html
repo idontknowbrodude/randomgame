@@ -25,6 +25,8 @@
         </nav>
         <div class="topbar-right">
           <span class="live-pill"><i></i> SIMULATION LIVE</span>
+          <button class="world-launch" data-world-action="enter" aria-label="Enter first-person 3D casino">3D CASINO</button>
+          <button class="world-return" data-world-action="return">BACK TO WORLD</button>
           <button class="icon-button story-button" data-action="replay-story" aria-label="Replay the story" title="Replay the story">↗</button>
         </div>
       </header>
@@ -265,6 +267,31 @@
       </main>
     </div>
 
+    <section class="world3d hidden" id="world3d" aria-label="First-person casino">
+      <canvas class="world3d-canvas" id="world3d-canvas" aria-label="Walk through the casino using W, A, S, D and your mouse"></canvas>
+      <div class="world3d-topline">
+        <a class="world3d-brand" href="#" data-world-action="exit"><span>H✳</span> HOUSE OF CHANCE</a>
+        <div class="world3d-bankroll"><span>BANKROLL</span><strong id="world3d-cash">$24</strong></div>
+        <button class="world3d-exit" data-world-action="exit">EXIT 3D <span>×</span></button>
+      </div>
+      <div class="world3d-crosshair" aria-hidden="true"><i></i></div>
+      <div class="world3d-location"><span class="world3d-live-dot"></span><span id="world3d-location-name">THE CASINO</span></div>
+      <div class="world3d-minimap" aria-hidden="true"><canvas id="world3d-minimap" width="136" height="136"></canvas></div>
+      <div class="world3d-prompt hidden" id="world3d-prompt">
+        <span class="world3d-prompt-key">E</span>
+        <span><strong id="world3d-prompt-title">OPEN</strong><small>INTERACT</small></span>
+        <button data-world-action="interact" aria-label="Interact with nearby station">ENTER <span>↗</span></button>
+      </div>
+      <div class="world3d-help" id="world3d-help"><strong>W A S D</strong> MOVE <i></i> MOUSE LOOK <i></i> <strong>E</strong> INTERACT <i></i> <strong>ESC</strong> RELEASE MOUSE</div>
+      <div class="world3d-touch-controls" aria-label="Touch movement controls">
+        <div class="world3d-dpad">
+          <button data-world-hold="forward" aria-label="Move forward">▲</button>
+          <div><button data-world-hold="left" aria-label="Turn left">◀</button><button data-world-hold="back" aria-label="Move backward">▼</button><button data-world-hold="right" aria-label="Turn right">▶</button></div>
+        </div>
+        <button class="world3d-touch-interact" data-world-action="interact">ENTER</button>
+      </div>
+    </section>
+
     <div class="story-overlay hidden" id="story-overlay" role="dialog" aria-modal="true" aria-labelledby="story-title">
       <div class="story-card">
         <div class="story-progress"><span id="story-progress"></span></div>
@@ -360,5 +387,6 @@
 
     <div class="toast" id="toast" role="status"></div>
     <script src="game.js"></script>
+    <script src="casino3d.js"></script>
   </body>
 </html>

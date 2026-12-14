@@ -712,3 +712,114 @@ button.playing-card.held { transform: translateY(-7px); outline: 2px solid #e6ca
   .roulette-wheel { width: min(100%, 260px); }
   .roulette-number { transform: translate(-50%, -50%) rotate(var(--angle)) translateY(-106px) rotate(calc(-1 * var(--angle))); }
 }
+
+.world-launch, .world-return {
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid #bd8846;
+  background: linear-gradient(180deg, #69432a, #3c261b);
+  color: #ffe5ad;
+  cursor: pointer;
+  font: 9px var(--mono);
+  letter-spacing: .6px;
+  white-space: nowrap;
+}
+.world-return { display: none; }
+.world-launch:hover, .world-return:hover { border-color: #ffe08d; box-shadow: 0 0 16px #f1bd5325; }
+.world3d {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  overflow: hidden;
+  background: #100e0d;
+  color: #fff0d6;
+  font-family: var(--sans);
+  user-select: none;
+}
+.world3d-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.world3d:after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  background: linear-gradient(180deg, #090a0d9c 0, transparent 19%, transparent 72%, #090a0dc7 100%), radial-gradient(ellipse at center, transparent 35%, #090a0d70 100%);
+}
+.world3d-topline, .world3d-location, .world3d-minimap, .world3d-prompt, .world3d-help, .world3d-touch-controls, .world3d-crosshair { position: absolute; z-index: 2; }
+.world3d-topline { top: 0; right: 0; left: 0; display: flex; height: 66px; align-items: center; justify-content: space-between; padding: 0 27px; border-bottom: 1px solid #f5d49026; background: linear-gradient(180deg, #0b0c0ddd, #0b0c0d55); }
+.world3d-brand { display: flex; align-items: center; gap: 10px; color: #f9e9c9; text-decoration: none; font: 700 10px var(--display); letter-spacing: 1.5px; }
+.world3d-brand span { display: grid; width: 29px; height: 29px; place-items: center; border: 1px solid #bd8846; color: #ffd77d; font-size: 15px; }
+.world3d-bankroll { position: absolute; left: 50%; text-align: center; transform: translateX(-50%); }
+.world3d-bankroll span { display: block; color: #c4a994; font: 8px var(--mono); letter-spacing: 1px; }
+.world3d-bankroll strong { display: block; margin-top: 3px; color: #ffe2a5; font: 600 18px var(--display); }
+.world3d-exit { padding: 8px 11px; border: 1px solid #f5d4904a; background: #171412a8; color: #f3d9b4; cursor: pointer; font: 9px var(--mono); letter-spacing: .6px; }
+.world3d-exit:hover { border-color: #ffd77d; color: #fff0d6; }
+.world3d-exit span { margin-left: 6px; color: #ffd77d; font-size: 14px; }
+.world3d-crosshair { top: 50%; left: 50%; width: 16px; height: 16px; transform: translate(-50%, -50%); }
+.world3d-crosshair:before, .world3d-crosshair:after, .world3d-crosshair i:before, .world3d-crosshair i:after { position: absolute; display: block; content: ""; background: #fff1d2b8; box-shadow: 0 0 4px #000; }
+.world3d-crosshair:before, .world3d-crosshair:after { top: 7px; width: 4px; height: 1px; }
+.world3d-crosshair:before { left: 0; }
+.world3d-crosshair:after { right: 0; }
+.world3d-crosshair i:before, .world3d-crosshair i:after { left: 7px; width: 1px; height: 4px; }
+.world3d-crosshair i:before { top: 0; }
+.world3d-crosshair i:after { bottom: 0; }
+.world3d-location { top: 86px; left: 27px; display: flex; align-items: center; gap: 8px; color: #f2d8ab; font: 9px var(--mono); letter-spacing: 1.3px; text-shadow: 0 2px 8px #000; }
+.world3d-live-dot { width: 6px; height: 6px; border-radius: 50%; background: #ffce6d; box-shadow: 0 0 10px #ffc55c; }
+.world3d-minimap { top: 84px; right: 25px; width: 144px; height: 144px; padding: 4px; border: 1px solid #f5d49055; border-radius: 50%; background: #0c0b0bc7; box-shadow: 0 6px 24px #0008; }
+.world3d-minimap canvas { display: block; width: 100%; height: 100%; }
+.world3d-prompt { bottom: 104px; left: 50%; display: flex; min-width: 310px; align-items: center; gap: 12px; padding: 11px 13px; border: 1px solid #ffd77d9c; background: #17110de8; box-shadow: 0 8px 30px #0008, 0 0 24px #ffbd4933; transform: translateX(-50%); }
+.world3d-prompt-key { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid #c9944b; background: #3a2819; color: #ffe3a2; font: 600 14px var(--mono); }
+.world3d-prompt strong, .world3d-prompt small { display: block; }
+.world3d-prompt strong { color: #fff0d6; font: 600 10px var(--display); letter-spacing: .8px; }
+.world3d-prompt small { margin-top: 3px; color: #b39b82; font: 8px var(--mono); letter-spacing: .8px; }
+.world3d-prompt button { margin-left: auto; padding: 9px 10px; border: 1px solid #b98441; background: #56351f; color: #ffe8b7; cursor: pointer; font: 9px var(--mono); letter-spacing: .5px; }
+.world3d-prompt button:hover { background: #754923; }
+.world3d-prompt button span { margin-left: 5px; }
+.world3d-help { bottom: 27px; left: 50%; color: #d2c2a8; font: 8px var(--mono); letter-spacing: .8px; text-shadow: 0 2px 5px #000; white-space: nowrap; transform: translateX(-50%); }
+.world3d-help strong { color: #ffe0a0; }
+.world3d-help i { display: inline-block; width: 3px; height: 3px; margin: 0 10px 2px; border-radius: 50%; background: #c79651; }
+.world3d-touch-controls { right: 20px; bottom: 24px; left: 20px; display: none; align-items: flex-end; justify-content: space-between; pointer-events: none; }
+.world3d-dpad, .world3d-touch-interact { pointer-events: auto; }
+.world3d-dpad > button, .world3d-dpad div button, .world3d-touch-interact { width: 43px; height: 43px; border: 1px solid #f5d49070; border-radius: 50%; background: #171412b8; color: #ffe5ad; font-size: 15px; touch-action: none; }
+.world3d-dpad > button { display: block; margin: 0 auto 5px; }
+.world3d-dpad div { display: flex; gap: 5px; }
+.world3d-touch-interact { width: 58px; height: 58px; font: 9px var(--mono); }
+.world3d-dpad button:active, .world3d-touch-interact:active { background: #83562d; }
+body.world3d-active { overflow: hidden; }
+body.world3d-active > .app-shell { display: none; }
+body.world3d-active > .app-shell.world3d-ui-open {
+  position: fixed;
+  z-index: 12;
+  inset: 0;
+  display: block;
+  max-width: none;
+  overflow: auto;
+  padding: 0 max(24px, calc((100vw - 1456px) / 2));
+  background: #100b0df2;
+  backdrop-filter: blur(8px);
+  user-select: text;
+}
+body.world3d-active > .app-shell.world3d-ui-open .topbar { position: sticky; z-index: 2; top: 0; background: #100b0df2; backdrop-filter: blur(12px); }
+body.world3d-active > .app-shell.world3d-ui-open .world-return { display: block; }
+body.world3d-active > .app-shell.world3d-ui-open main { padding-top: 25px; }
+body.world3d-active > .app-shell.world3d-ui-open .game-page { min-height: calc(100vh - 100px); }
+@media (max-width: 760px) {
+  .world3d-topline { height: 58px; padding: 0 15px; }
+  .world3d-location { top: 73px; left: 15px; }
+  .world3d-minimap { top: 70px; right: 13px; width: 110px; height: 110px; }
+  .world3d-help { display: none; }
+  .world3d-touch-controls { display: flex; }
+  .world3d-prompt { bottom: 104px; min-width: min(310px, calc(100vw - 28px)); }
+  body.world3d-active > .app-shell.world3d-ui-open { padding: 0 16px; }
+  body.world3d-active > .app-shell.world3d-ui-open .topbar { margin: 0 -16px; padding: 0 16px; }
+}
+@media (max-width: 560px) {
+  .world-launch, .world-return { min-height: 29px; padding: 0 7px; font-size: 8px; }
+  .world3d-brand { font-size: 8px; letter-spacing: .8px; }
+  .world3d-brand span { width: 25px; height: 25px; }
+  .world3d-bankroll strong { font-size: 15px; }
+  .world3d-exit { padding: 7px; font-size: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .world3d-prompt, .world3d-exit { transition: none; }
+}
